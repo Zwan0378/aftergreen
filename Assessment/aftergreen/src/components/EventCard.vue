@@ -16,13 +16,15 @@ const emit = defineEmits(['toggle', 'registered'])
 const taken = computed(() => props.event.capacity - props.placesLeft)
 const isFull = computed(() => props.placesLeft === 0)
 
-const eventDate = computed(() =>
-  new Date(props.event.date + 'T00:00:00').toLocaleDateString('en-AU', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'long',
-  })
-)
+// 日期拆成三段，好单独排版：数字放大，月份和星期当小字
+const when = computed(() => {
+  const date = new Date(props.event.date + 'T00:00:00')
+  return {
+    day: date.getDate(),
+    month: date.toLocaleDateString('en-AU', { month: 'short' }),
+    weekday: date.toLocaleDateString('en-AU', { weekday: 'long' }),
+  }
+})
 
 const intensityColour = { Low: '--c-a', Moderate: '--c-c', High: '--alert' }
 
@@ -37,13 +39,27 @@ const buttonLabel = computed(() => {
 <template>
   <!-- 展开表单时给自己加 is-open，让这张卡在网格里占满一整行 -->
   <article class="ag-card" :class="{ 'is-open': isOpen }">
-    <p class="ag-label mb-2">
-      {{ event.precinct }} &middot; {{ eventDate }} &middot;
-      {{ event.startTime }}–{{ event.endTime }}
-    </p>
+    <!-- 日期块 + 标题 + 时间地点。最该被看到的三样放最上面，字号也最大 -->
+    <div class="ag-event-head">
+      <div class="ag-datechip">
+        <span class="ag-label">{{ when.month }}</span>
+        <span class="ag-datechip-day">{{ when.day }}</span>
+      </div>
 
-    <h3 class="ag-h3 mb-2">{{ event.title }}</h3>
-    <p class="ag-prose ag-muted mb-3">{{ event.summary }}</p>
+      <div>
+        <h3 class="ag-h3 mb-1">{{ event.title }}</h3>
+        <!-- 拆成两个 span：窄屏放不下时整段换行，不会留一个孤零零的间隔点 -->
+        <p class="ag-event-when mb-0">
+          <span>
+            {{ when.weekday }}
+            <span class="ag-mono">{{ event.startTime }}–{{ event.endTime }}</span>
+          </span>
+          <span>{{ event.precinct }}</span>
+        </p>
+      </div>
+    </div>
+
+    <p class="ag-event-summary ag-muted mb-3">{{ event.summary }}</p>
 
     <!-- 无障碍信息放最前面：Barry 需要在出门前就知道自己应不应付得来 -->
     <ul class="ag-tagrow list-unstyled mb-3">
@@ -59,7 +75,7 @@ const buttonLabel = computed(() => {
       <li v-if="isBooked"><span class="ag-tag ag-tag--ok">You are registered</span></li>
     </ul>
 
-    <p class="ag-hint mb-3">{{ event.publicTransport }}</p>
+    <p class="ag-event-getting-there mb-3">{{ event.publicTransport }}</p>
 
     <!-- margin-top:auto 把这一块推到卡片底部，同一行的卡片按钮就对齐了 -->
     <div class="ag-card-foot">

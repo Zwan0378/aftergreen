@@ -948,6 +948,55 @@ h4 {
   }
 }
 
+/* 卡片头部：左边日期块，右边标题和时间地点 */
+.ag-event-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ag-datechip {
+  flex: none;
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.55rem 0 0.65rem;
+  border-radius: var(--r-in);
+  background: var(--rule-soft);
+}
+
+.ag-datechip-day {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+/* 时间和地点：字号和字重都压过简介，跟标题同一层被读到 */
+.ag-event-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  margin-top: 0.35rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* 怎么去：靠加粗而不是靠灰色，字号不动也能被扫到 */
+.ag-event-getting-there {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* 简介压一档，让上面那三行先被读到 */
+.ag-event-summary {
+  font-size: 0.9375rem;
+  max-width: var(--measure);
+}
+
 /* 卡片撑成等高，底部那块靠 margin-top:auto 顶到底，按钮才会对齐 */
 .ag-eventlist > .ag-card {
   display: flex;
