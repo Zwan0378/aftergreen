@@ -81,8 +81,7 @@ function handleCheck() {
       <div>
         <h1 class="ag-h1 mb-3">How much of your street will still be standing in 2056?</h1>
         <p class="ag-lede mb-4">
-          The City of Melbourne records the useful life left in every public tree it owns.
-          Enter a postcode to see how much of your canopy is running out of time.
+          Melbourne records how long every public tree has left. Enter a postcode.
         </p>
 
         <form class="ag-lookup" novalidate @submit.prevent="handleCheck">
@@ -137,8 +136,9 @@ function handleCheck() {
     <CanopyResult v-if="result" :suburb="result" :top-species="topSpecies" />
 
     <!-- 还没查过就说明这个网站怎么用 -->
-    <div v-else class="row g-4 g-xxl-5">
-      <div class="col-12 col-md-6 col-xxl-5">
+    <!-- justify-content-between 把两栏推到两边，中间自然留出一条空档 -->
+    <div v-else class="row g-4 g-xxl-5 justify-content-between">
+      <div class="col-12 col-md-5">
         <p class="ag-label mb-2">Step one</p>
         <h2 class="ag-h2 mb-2">Find out where you stand</h2>
         <p class="ag-prose mb-0 ag-muted">
@@ -147,7 +147,7 @@ function handleCheck() {
         </p>
       </div>
 
-      <div class="col-12 col-md-6 col-xxl-5">
+      <div class="col-12 col-md-5">
         <p class="ag-label mb-2">Step two</p>
         <h2 class="ag-h2 mb-2">Turn that into a Saturday</h2>
         <p class="ag-prose mb-0 ag-muted">

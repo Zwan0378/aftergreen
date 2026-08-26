@@ -101,7 +101,7 @@ function resetFilters() {
 
     <template v-else>
       <form class="ag-filter-grid mb-4" role="search" @submit.prevent>
-        <div class="ag-field ag-filter-wide">
+        <div class="ag-field">
           <label for="tree-search">Search species or tree ID</label>
           <input
             id="tree-search"
@@ -129,7 +129,7 @@ function resetFilters() {
           </select>
         </div>
 
-        <div class="ag-field ag-filter-action">
+        <div class="ag-field">
           <button type="button" class="ag-btn ag-btn--ghost" @click="resetFilters">Reset</button>
         </div>
       </form>

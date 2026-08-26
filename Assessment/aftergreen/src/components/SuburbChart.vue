@@ -18,9 +18,14 @@ const rows = computed(() => {
 
 <template>
   <figure class="mb-0">
-    <figcaption class="ag-label mb-2">
-      Share of public trees with more than 30 years of useful life left
+    <!-- 标题一句话讲完，单位单独放右边，用户不用读整段就知道这张图在说什么 -->
+    <figcaption class="ag-chart-head">
+      <span class="ag-chart-title">Still standing in 2056</span>
+      <span class="ag-label">Per cent of trees</span>
     </figcaption>
+
+    <!-- 榜首榜尾各标一个词，眼睛一扫就知道该看哪一头 -->
+    <p class="ag-label mb-2">Safest</p>
 
     <div class="ag-chart">
       <div
@@ -38,6 +43,6 @@ const rows = computed(() => {
       </div>
     </div>
 
-    <p class="ag-label mt-2 mb-0">0 to 100 per cent</p>
+    <p class="ag-label mt-2 mb-0">Most at risk</p>
   </figure>
 </template>

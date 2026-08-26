@@ -127,7 +127,7 @@ function formatDate(value) {
           </select>
         </div>
 
-        <div class="ag-field ag-filter-wide">
+        <div class="ag-field">
           <span class="ag-field-legend">Show only</span>
           <div class="ag-checkline">
             <input id="event-children" v-model="childrenOnly" type="checkbox" />
