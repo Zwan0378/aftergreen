@@ -1,0 +1,158 @@
+[
+  {
+    "name": "Port Melbourne",
+    "postcodes": [
+      "3207"
+    ],
+    "treeCount": 2623,
+    "assessedCount": 1815,
+    "securePercent": 82.8,
+    "medianAge": 5,
+    "maturePercent": 39.1,
+    "streetPercent": 93.1
+  },
+  {
+    "name": "Southbank",
+    "postcodes": [
+      "3006"
+    ],
+    "treeCount": 2338,
+    "assessedCount": 2150,
+    "securePercent": 81.4,
+    "medianAge": 7,
+    "maturePercent": 57.6,
+    "streetPercent": 77.2
+  },
+  {
+    "name": "West Melbourne",
+    "postcodes": [
+      "3003"
+    ],
+    "treeCount": 6756,
+    "assessedCount": 5821,
+    "securePercent": 73.9,
+    "medianAge": 8,
+    "maturePercent": 34.1,
+    "streetPercent": 53.4
+  },
+  {
+    "name": "Flemington",
+    "postcodes": [
+      "3031"
+    ],
+    "treeCount": 510,
+    "assessedCount": 442,
+    "securePercent": 70.1,
+    "medianAge": 8,
+    "maturePercent": 43.3,
+    "streetPercent": 97.6
+  },
+  {
+    "name": "Parkville",
+    "postcodes": [
+      "3052"
+    ],
+    "treeCount": 28567,
+    "assessedCount": 18724,
+    "securePercent": 65.3,
+    "medianAge": 13,
+    "maturePercent": 69.8,
+    "streetPercent": 13.0
+  },
+  {
+    "name": "Docklands",
+    "postcodes": [
+      "3008"
+    ],
+    "treeCount": 5816,
+    "assessedCount": 4935,
+    "securePercent": 62.7,
+    "medianAge": 9,
+    "maturePercent": 39.9,
+    "streetPercent": 49.3
+  },
+  {
+    "name": "Carlton North",
+    "postcodes": [
+      "3054"
+    ],
+    "treeCount": 2323,
+    "assessedCount": 2074,
+    "securePercent": 55.2,
+    "medianAge": 12,
+    "maturePercent": 74.9,
+    "streetPercent": 19.5
+  },
+  {
+    "name": "Carlton",
+    "postcodes": [
+      "3053"
+    ],
+    "treeCount": 4368,
+    "assessedCount": 3860,
+    "securePercent": 54.2,
+    "medianAge": 10,
+    "maturePercent": 63.5,
+    "streetPercent": 72.8
+  },
+  {
+    "name": "Kensington",
+    "postcodes": [
+      "3031"
+    ],
+    "treeCount": 7555,
+    "assessedCount": 6873,
+    "securePercent": 53.6,
+    "medianAge": 12,
+    "maturePercent": 60.1,
+    "streetPercent": 52.1
+  },
+  {
+    "name": "Melbourne",
+    "postcodes": [
+      "3000"
+    ],
+    "treeCount": 9063,
+    "assessedCount": 7997,
+    "securePercent": 47.3,
+    "medianAge": 10,
+    "maturePercent": 70.5,
+    "streetPercent": 45.1
+  },
+  {
+    "name": "North Melbourne",
+    "postcodes": [
+      "3051"
+    ],
+    "treeCount": 4715,
+    "assessedCount": 4119,
+    "securePercent": 46.8,
+    "medianAge": 11,
+    "maturePercent": 62.4,
+    "streetPercent": 85.1
+  },
+  {
+    "name": "South Yarra",
+    "postcodes": [
+      "3141"
+    ],
+    "treeCount": 2631,
+    "assessedCount": 2385,
+    "securePercent": 46.0,
+    "medianAge": 12,
+    "maturePercent": 81.4,
+    "streetPercent": 34.2
+  },
+  {
+    "name": "East Melbourne",
+    "postcodes": [
+      "3002"
+    ],
+    "treeCount": 4506,
+    "assessedCount": 3169,
+    "securePercent": 45.0,
+    "medianAge": 11,
+    "maturePercent": 73.8,
+    "streetPercent": 44.8
+  }
+]

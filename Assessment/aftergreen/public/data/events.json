@@ -1,0 +1,50 @@
+[
+  {
+    "id": "EVT-2026-014",
+    "title": "Kensington Common Planting Day",
+    "precinct": "Kensington",
+    "date": "2026-09-05",
+    "startTime": "09:30",
+    "endTime": "12:30",
+    "capacity": 30,
+    "registered": 22,
+    "childrenWelcome": true,
+    "physicalIntensity": "Low",
+    "seatingProvided": true,
+    "accessibleToilet": true,
+    "publicTransport": "Tram 57 to Racecourse Rd, 400 m level walk",
+    "summary": "Replacing eleven failed street trees along the estate frontage. Level ground, folding chairs and two rest breaks. Tools, gloves and morning tea provided."
+  },
+  {
+    "id": "EVT-2026-015",
+    "title": "Royal Park North Understorey Restoration",
+    "precinct": "Parkville",
+    "date": "2026-09-12",
+    "startTime": "08:00",
+    "endTime": "13:00",
+    "capacity": 30,
+    "registered": 30,
+    "childrenWelcome": false,
+    "physicalIntensity": "High",
+    "seatingProvided": false,
+    "accessibleToilet": false,
+    "publicTransport": "Tram 58 to Gatehouse St, 900 m unsealed path",
+    "summary": "Uneven ground and sustained digging over five hours. Suited to volunteers comfortable with heavy physical work. Not suitable for children."
+  },
+  {
+    "id": "EVT-2026-017",
+    "title": "Docklands Waterfront Street Trees",
+    "precinct": "Docklands",
+    "date": "2026-09-26",
+    "startTime": "09:00",
+    "endTime": "12:00",
+    "capacity": 25,
+    "registered": 19,
+    "childrenWelcome": true,
+    "physicalIntensity": "Moderate",
+    "seatingProvided": true,
+    "accessibleToilet": true,
+    "publicTransport": "Free tram zone, Stop D11",
+    "summary": "Exposed and often windy waterfront planting. Wet weather gear recommended."
+  }
+]

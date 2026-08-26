@@ -1,6 +1,5 @@
 :root {
   --paper: #edeeea;      
-  --surface: #f8f9f6;    
   --surface-2: #ffffff;  
   --ink: #12160f;        
   --ink-muted: #5c6357;  
@@ -50,7 +49,6 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #101309;
-    --surface: #181c13;
     --surface-2: #1f2419;
     --ink: #e9ebe1;
     --ink-muted: #9ba391;
@@ -103,18 +101,6 @@
   --bs-focus-ring-color: transparent; 
 }
 
-
-@supports (corner-shape: squircle) {
-  .ag-card,
-  .ag-shell,
-  .ag-btn,
-  .ag-control,
-  .ag-grade,
-  .ag-navpill,
-  .ag-tag {
-    corner-shape: squircle;
-  }
-}
 
 html {
   scroll-behavior: smooth;
@@ -198,13 +184,6 @@ h4 {
 .ag-muted {
   color: var(--ink-muted);
 }
-
-.ag-display {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
 
 .ag-h1 {
   font-size: clamp(2rem, 1.35rem + 2.9vw, 3.6rem);
@@ -309,14 +288,6 @@ h4 {
   padding: clamp(1.15rem, 2.5vw, 1.6rem);
 }
 
-.ag-shell {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-shell);
-  box-shadow: var(--lift-1);
-}
-
-
 .ag-field {
   display: flex;
   flex-direction: column;
@@ -420,9 +391,11 @@ h4 {
   border-color: var(--ink);
 }
 
-.ag-btn:disabled,
-.ag-btn[aria-disabled='true'] {
-  opacity: 0.5;
+/* 禁用态用实色灰，不用半透明的黑，看起来才像「不能点」而不是「没加载好」 */
+.ag-btn:disabled {
+  background: var(--c-track);
+  border-color: var(--rule);
+  color: var(--ink-muted);
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -436,13 +409,6 @@ h4 {
   color: var(--ink-muted);
   white-space: nowrap;
 }
-
-.ag-tag--alert {
-  border-color: var(--alert);
-  color: var(--alert);
-  background: var(--alert-dim);
-}
-
 
 .ag-meter {
   height: 10px;
@@ -502,7 +468,15 @@ h4 {
 }
 
 
+/* ===== 响应式断点（BR A.2）：以下四段分别对应评分标准点名的四个宽度区间 ===== */
+
+/* 区间一 <576px 小屏手机：单列、触控目标加大到 48px、导航胶囊收紧 */
 @media (max-width: 575.98px) {
+  /* 查询按钮撑满，单手可按 */
+  .ag-lookup-row .ag-btn {
+    width: 100%;
+  }
+
   .ag-navlink {
     padding-inline: 0.55rem;
     font-size: 0.8125rem;
@@ -530,13 +504,20 @@ h4 {
   }
 }
 
+/* 区间二 576–768px 大屏手机与小平板：筛选控件两列并排，正文仍单列 */
 @media (min-width: 576px) and (max-width: 767.98px) {
   .ag-filter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* 区间三 992–1200px 小尺寸笔记本：桌面端最挤的一档，收窄留白保证表格不横向滚动 */
 @media (min-width: 992px) and (max-width: 1199.98px) {
+  /* 此档首屏已是两栏，图表宽度吃紧，suburb 名称列收窄 */
+  .ag-chart-row {
+    grid-template-columns: 7rem 1fr 3rem;
+  }
+
   .container,
   .container-xxl {
     padding-inline: 1rem;
@@ -549,6 +530,7 @@ h4 {
   }
 }
 
+/* 区间四 >1400px 大桌面：限制内容宽度避免超长行，加大区块留白 */
 @media (min-width: 1400px) {
   .container-xxl {
     max-width: 1240px;
@@ -563,6 +545,7 @@ h4 {
   }
 }
 
+/* 用户关闭了透明效果：毛玻璃改实色，保证对比度 */
 @media (prefers-reduced-transparency: reduce) {
   .ag-navpill {
     background: var(--glass-solid);
@@ -570,6 +553,7 @@ h4 {
     -webkit-backdrop-filter: none;
   }
 }
+/* 用户要求减少动画：全部过渡归零（前庭功能障碍用户会因动效眩晕）*/
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -581,4 +565,438 @@ h4 {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+
+/* ========================= Step 3 新增：查询页组件 ========================= */
+
+/* 首屏两栏：左表单右图表。窄屏堆叠，992px 起并排 */
+.ag-hero {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .ag-hero {
+    grid-template-columns: 1.05fr 1fr;
+  }
+}
+
+.ag-lookup {
+  max-width: 34rem;
+}
+
+/* 输入框和按钮：窄屏上下排，576px 起并排 */
+.ag-lookup-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+@media (min-width: 576px) {
+  .ag-lookup-row {
+    flex-direction: row;
+  }
+
+  .ag-lookup-row .ag-control {
+    flex: 1;
+  }
+}
+
+/* suburb 覆盖率条形图 */
+.ag-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ag-chart-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.28rem;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 576px) {
+  .ag-chart-row {
+    grid-template-columns: 8.5rem 1fr 3.25rem;
+  }
+}
+
+.ag-chart-bar {
+  height: 15px;
+  background: var(--c-track);
+  border-radius: var(--r-pill);
+}
+
+.ag-chart-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+}
+
+.ag-chart-value {
+  text-align: right;
+  color: var(--ink-muted);
+}
+
+/* 命中的 suburb 加粗标出 */
+.ag-chart-row.is-highlight span:first-child,
+.ag-chart-row.is-highlight .ag-chart-value {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 结果面板：等级方块 + 说明。768px 起并排 */
+.ag-result {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .ag-result {
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+}
+
+/* 四项统计 */
+.ag-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.5rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule-soft);
+}
+
+@media (min-width: 768px) {
+  .ag-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ag-figures dt {
+  margin-bottom: 0.15rem;
+}
+
+
+/* ========================= 列表、表格与表单组件 ========================= */
+
+.ag-h3 {
+  font-size: 1.25rem;
+}
+
+.ag-sci {
+  font-style: italic;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+/* 标签行 */
+.ag-tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ag-tag--ok {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 语义色点，配合文字使用，避免只靠颜色传达信息 */
+.ag-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-pill);
+  flex: none;
+}
+
+.ag-life {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+/* ---------- 表格（lg 以上） ---------- */
+.ag-tablewrap {
+  overflow-x: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-card);
+}
+
+.ag-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.ag-table thead th {
+  text-align: left;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.ag-table th[role='button'] {
+  cursor: pointer;
+  user-select: none;
+}
+
+.ag-table th[role='button']:hover {
+  color: var(--ink);
+  background: var(--rule-soft);
+}
+
+.ag-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: baseline;
+}
+
+.ag-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- 卡片列表（lg 以下） ---------- */
+.ag-treecards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 576px) {
+  .ag-treecards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 分页 ---------- */
+.ag-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.ag-page {
+  font: inherit;
+  font-size: 0.875rem;
+  min-height: 40px;
+  min-width: 40px;
+  padding-inline: 0.75rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.ag-page:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.ag-page.is-current {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.ag-page:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- 筛选栏 ---------- */
+.ag-filter-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .ag-filter-grid {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+
+  .ag-filter-wide {
+    grid-column: span 1;
+  }
+}
+
+.ag-field-legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* 复选框与标签对齐，命中区域覆盖整行文字 */
+.ag-checkline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.ag-checkline input {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  accent-color: var(--ink);
+  flex: none;
+}
+
+.ag-checkline label {
+  font-size: 0.9375rem;
+}
+
+/* ---------- 提示条 ---------- */
+.ag-alert {
+  border: 1px solid var(--alert);
+  background: var(--alert-dim);
+  border-radius: var(--r-card);
+  padding: 1rem 1.15rem;
+  color: var(--ink);
+}
+
+.ag-alert a {
+  color: var(--alert);
+}
+
+.ag-alert--ok {
+  border-color: var(--accent);
+  background: transparent;
+}
+
+/* ---------- 活动与报名 ---------- */
+.ag-eventlist {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1200px) {
+  .ag-eventlist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 展开报名表单的那张卡片占满整行，表单才有足够宽度 */
+  .ag-eventlist > .ag-card.is-open {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 卡片撑成等高，底部那块靠 margin-top:auto 顶到底，按钮才会对齐 */
+.ag-eventlist > .ag-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.ag-card-foot {
+  margin-top: auto;
+}
+
+/* 按钮和旁边的说明文字并排；窄屏放不下就自动换行到下一行 */
+.ag-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.ag-card-actions .ag-hint {
+  flex: 1 1 15rem;
+}
+
+.ag-regpanel {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.ag-formgrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .ag-formgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ag-formgrid-full {
+    grid-column: 1 / -1;
+  }
+}
+
+.ag-booking-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ag-booking-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+@media (min-width: 576px) {
+  .ag-booking-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+
+/* ---------- 几个小工具类 ---------- */
+
+.ag-strong { font-weight: 600; }
+.ag-normal { font-weight: 400; }
+.ag-danger { color: var(--alert); }
+
+/* 进度条上面那行「x of y」和右边的数字 */
+.ag-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+/* 树木卡片顶部：编号在左，位置标签在右 */
+.ag-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* 分页中间的「3 / 122」 */
+.ag-page-status {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  padding-inline: 0.5rem;
 }

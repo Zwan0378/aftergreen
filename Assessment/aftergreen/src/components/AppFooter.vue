@@ -1,5 +1,4 @@
 <script setup>
-// 年份取自运行时，不写死，避免跨年后显示过期信息。
 const year = new Date().getFullYear()
 </script>
 
@@ -8,18 +7,18 @@ const year = new Date().getFullYear()
     <div class="container-xxl">
       <div class="row g-3">
         <div class="col-12 col-md-6">
-          <p class="mb-1" style="color: var(--ink); font-weight: 600">AfterGreen</p>
+          <p class="ag-strong mb-1">AfterGreen</p>
           <p class="mb-0 ag-prose">
             Planting trees that will thrive after most of the planters have passed away.
           </p>
         </div>
         <div class="col-12 col-md-6">
-          <!-- 开放数据的署名要求：City of Melbourne 数据集采用 CC BY 4.0 许可，
-               使用时必须标明来源，所以这段文字是合规要求而非装饰 -->
+          <!-- CC BY 4.0 要求标明数据来源，这段是合规内容jieshi -->
           <p class="mb-0 ag-prose">
-            Tree records are a sample extract modelled on the City of Melbourne Urban Forest
-            dataset, licensed CC BY 4.0. Canopy percentages are indicative figures used for
-            demonstration.
+            Tree data comes from the City of Melbourne open dataset
+            <em>Trees, with species and dimensions (Urban Forest)</em>, licensed CC BY 4.0.
+            Precinct figures are calculated from all 82,064 records; the explorer browses a
+            1,217 record sample. Planting events are illustrative and not real bookings.
           </p>
           <p class="mb-0 mt-2">&copy; {{ year }} AfterGreen. Student prototype.</p>
         </div>
