@@ -10,10 +10,6 @@ import {
   checkConsent,
 } from '../utils/validators'
 
-// 报名表单，七个字段对应七类校验（BR B.1）。
-//
-// 反馈方式是照 A1.1 里 persona Barry 设计的（68 岁、看不清低对比度、只用键盘）：
-// 离开输入框才报错，报过错的字段边打边重新检查，提交失败绝不清空已填内容。
 const props = defineProps({
   event: { type: Object, required: true },
   placesLeft: { type: Number, required: true },
@@ -43,10 +39,8 @@ const errors = reactive({
 
 const tried = ref(false)
 
-// 一次最多报 4 个人，但只剩 2 个位置的话就只能报 2 个
 const maxPeople = computed(() => Math.min(4, props.placesLeft))
 
-// 检查某一个字段
 function validate(name) {
   if (name === 'fullName') errors.fullName = checkFullName(form.fullName)
   if (name === 'email') errors.email = checkEmail(form.email)
@@ -57,7 +51,6 @@ function validate(name) {
   if (name === 'consent') errors.consent = checkConsent(form.consent)
 }
 
-// 已经报过错的字段，边打字边重新检查，改对了红字立刻消失
 function recheck(name) {
   if (errors[name] !== '') validate(name)
 }
@@ -79,7 +72,6 @@ function handleSubmit() {
   for (const name of fieldNames) validate(name)
 
   if (errorList.value.length > 0) {
-    // 光标送到第一个出错的字段，键盘用户不用自己一个个找
     document.getElementById('reg-' + errorList.value[0].name).focus()
     return
   }
@@ -91,7 +83,7 @@ function handleSubmit() {
     fullName: form.fullName.trim(),
     email: form.email.trim().toLowerCase(),
     mobile: form.mobile.replace(/\s/g, ''),
-    partySize: Number(form.partySize),
+    partySize: form.partySize,
     accessNeeds: form.accessNeeds,
     notes: form.notes.trim(),
   })
@@ -104,7 +96,6 @@ function handleSubmit() {
       {{ placesLeft }} places remaining. Fields marked with an asterisk are required.
     </p>
 
-    <!-- aria-live：提交失败时屏幕阅读器会自动念这段，用户不用自己找错在哪 -->
     <div aria-live="assertive">
       <div v-if="tried && errorList.length > 0" class="ag-alert" role="alert">
         <p class="ag-strong mb-2">There are {{ errorList.length }} problems with this form:</p>
@@ -182,7 +173,7 @@ function handleSubmit() {
         <label for="reg-partySize">Number of people <span class="ag-req" aria-hidden="true">*</span></label>
         <input
           id="reg-partySize"
-          v-model="form.partySize"
+          v-model.number="form.partySize"
           type="number"
           class="ag-control"
           :class="{ 'is-invalid': errors.partySize }"
@@ -273,3 +264,4 @@ function handleSubmit() {
     </div>
   </form>
 </template>
+

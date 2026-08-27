@@ -1,6 +1,4 @@
 <script setup>
-// 404 页面。没有逻辑，但必须存在：
-// 单页应用里任何拼错的地址都会落到这里，没有兜底路由的话用户只会看到空白页。
 </script>
 
 <template>
@@ -12,7 +10,6 @@
         <p class="ag-lede mb-4">
           The address may have been mistyped, or the page may have moved.
         </p>
-        <!-- ag-stack-sm：小于 576px 时按钮撑满整行，方便单手点按 -->
         <div class="d-flex flex-column flex-sm-row gap-2 ag-stack-sm">
           <RouterLink class="ag-btn" :to="{ name: 'canopy-check' }">
             Back to Canopy Check
@@ -22,3 +19,4 @@
     </div>
   </div>
 </template>
+

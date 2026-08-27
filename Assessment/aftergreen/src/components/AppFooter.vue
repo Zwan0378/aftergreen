@@ -13,7 +13,6 @@ const year = new Date().getFullYear()
           </p>
         </div>
         <div class="col-12 col-md-6">
-          <!-- CC BY 4.0 要求标明数据来源，这段是合规内容jieshi -->
           <p class="mb-0 ag-prose">
             Tree data comes from the City of Melbourne open dataset
             <em>Trees, with species and dimensions (Urban Forest)</em>, licensed CC BY 4.0.
@@ -26,3 +25,4 @@ const year = new Date().getFullYear()
     </div>
   </footer>
 </template>
+

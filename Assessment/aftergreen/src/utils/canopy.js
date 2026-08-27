@@ -1,7 +1,3 @@
-// 把「剩余寿命超过 30 年的树占比」换成 A 到 E 的等级。
-//
-// 数据集里没有树冠覆盖率这个字段，所以指标改成用寿命算，
-// 这样页面上每个数字都能追溯到 City of Melbourne 的公开数据。
 export function getGrade(percent) {
   if (percent >= 80) {
     return {
@@ -42,3 +38,4 @@ export function getGrade(percent) {
     text: 'More than half the public trees here reach the end of their useful life within thirty years.',
   }
 }
+

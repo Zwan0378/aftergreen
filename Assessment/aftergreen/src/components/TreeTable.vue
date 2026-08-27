@@ -1,6 +1,4 @@
 <script setup>
-// 同一份数据两套布局（BR A.2）：992px 以上是表格，以下换成卡片。
-// 六列表格在手机上根本读不了，缩小字号或者横向滚动都不算真的响应式。
 const props = defineProps({
   trees: { type: Array, required: true },
   sortKey: { type: String, required: true },
@@ -22,13 +20,11 @@ function sortIcon(key) {
   return props.sortAscending ? '↑' : '↓'
 }
 
-// aria-sort 告诉屏幕阅读器现在按哪列排、是升还是降
 function sortState(key) {
   if (props.sortKey !== key) return 'none'
   return props.sortAscending ? 'ascending' : 'descending'
 }
 
-// 剩余寿命越长颜色越深，让「哪些树快没了」一眼扫得出来
 function lifeColour(years) {
   if (years === null) return '--c-track'
   if (years > 40) return '--c-a'
@@ -41,7 +37,6 @@ function lifeColour(years) {
 
 <template>
   <div>
-    <!-- 992px 以上：表格 -->
     <div class="ag-tablewrap d-none d-lg-block">
       <table class="ag-table">
         <caption class="visually-hidden">Tree records, sortable by column</caption>
@@ -51,15 +46,13 @@ function lifeColour(years) {
               v-for="column in columns"
               :key="column.key"
               scope="col"
-              role="button"
-              tabindex="0"
+              class="ag-th-sort"
               :aria-sort="sortState(column.key)"
-              @click="emit('sort', column.key)"
-              @keydown.enter.prevent="emit('sort', column.key)"
-              @keydown.space.prevent="emit('sort', column.key)"
             >
-              {{ column.label }}
-              <span aria-hidden="true">{{ sortIcon(column.key) }}</span>
+              <button type="button" class="ag-sortbtn" @click="emit('sort', column.key)">
+                {{ column.label }}
+                <span aria-hidden="true">{{ sortIcon(column.key) }}</span>
+              </button>
             </th>
             <th scope="col">Location</th>
           </tr>
@@ -72,8 +65,6 @@ function lifeColour(years) {
               <span class="ag-sci d-block">{{ tree.scientificName }}</span>
             </td>
             <td>{{ tree.precinct }}</td>
-            <!-- 三分之一的记录没有种植年份（数据集拿 1900 当占位符），
-                 这些行改用永远有值的 Age Description，不留空白 -->
             <td>
               <span v-if="tree.age !== null" class="ag-mono">{{ tree.age }} yrs</span>
               <span v-else class="ag-sci">{{ tree.ageDescription }}</span>
@@ -91,7 +82,6 @@ function lifeColour(years) {
       </table>
     </div>
 
-    <!-- 992px 以下：卡片 -->
     <ul class="ag-treecards list-unstyled d-lg-none mb-0">
       <li v-for="tree in trees" :key="tree.id" class="ag-card">
         <div class="ag-card-top">
@@ -116,3 +106,4 @@ function lifeColour(years) {
     </ul>
   </div>
 </template>
+

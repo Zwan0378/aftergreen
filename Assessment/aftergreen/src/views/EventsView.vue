@@ -11,12 +11,9 @@ onMounted(async () => {
   isLoading.value = false
 })
 
-// 报名记录存在浏览器里，关掉再打开还在（BR B.2）。
-// 一开始把存的读出来，之后每次改动都自动写回去。
 const saved = localStorage.getItem('aftergreen.bookings')
 const bookings = ref(saved ? JSON.parse(saved) : [])
 
-// deep: true 是因为存的是数组，往里面加东西也要能触发写入
 watch(bookings, (value) => {
   localStorage.setItem('aftergreen.bookings', JSON.stringify(value))
 }, { deep: true })
@@ -28,7 +25,6 @@ const intensityFilter = ref('')
 const childrenOnly = ref(false)
 const hideFull = ref(false)
 
-// 数据里的初始报名数 + 我在这个浏览器已经占的位置
 function placesLeftFor(event) {
   let mine = 0
   for (const b of bookings.value) {
@@ -70,7 +66,6 @@ function toggleForm(eventId) {
 
 function handleRegistered(details) {
   const reference = 'AG-' + details.eventId.slice(-3) + '-' + (bookings.value.length + 1)
-  // 整个数组换成新的，这样 watch 一定能发现变化并写进 localStorage
   bookings.value = [...bookings.value, { ...details, reference }]
   confirmation.value = { ...details, reference }
   openEventId.value = null
@@ -103,7 +98,6 @@ function formatDate(value) {
   </div>
 
   <div class="container-xxl ag-section ag-rule-top">
-    <!-- role=status：屏幕阅读器会自动念这条确认 -->
     <div v-if="confirmation" class="ag-alert ag-alert--ok mb-4" role="status">
       <p class="ag-strong mb-1">You are registered.</p>
       <p class="mb-0 ag-hint">
@@ -193,3 +187,4 @@ function formatDate(value) {
     </template>
   </div>
 </template>
+

@@ -4,7 +4,6 @@ import { checkPostcodeInput } from '../utils/validators'
 import SuburbChart from '../components/SuburbChart.vue'
 import CanopyResult from '../components/CanopyResult.vue'
 
-// 两份数据。onMounted 里去 public/data 拿，拿回来 ref 一变页面就自己更新了（BR B.2）
 const suburbs = ref([])
 const trees = ref([])
 const isLoading = ref(true)
@@ -12,18 +11,16 @@ const isLoading = ref(true)
 onMounted(async () => {
   const suburbResponse = await fetch('/data/suburbs.json')
   suburbs.value = await suburbResponse.json()
+  isLoading.value = false
 
   const treeResponse = await fetch('/data/trees.json')
   trees.value = await treeResponse.json()
-
-  isLoading.value = false
 })
 
 const query = ref('')
 const lookupError = ref('')
 const result = ref(null)
 
-// 数一数这个 precinct 最常见的五种树（BR B.2）
 const topSpecies = computed(() => {
   const counts = {}
   for (const tree of trees.value) {
@@ -41,7 +38,6 @@ const topSpecies = computed(() => {
 })
 
 function handleCheck() {
-  // 第一层：必填，而且纯数字必须正好四位
   lookupError.value = checkPostcodeInput(query.value)
   if (lookupError.value !== '') {
     result.value = null
@@ -49,8 +45,6 @@ function handleCheck() {
     return
   }
 
-  // 第二层：格式没问题，还得真的在数据里找得到。
-  // 先按树木数量从多到少排，所以 3031 查出来是 Kensington 而不是 Flemington。
   const text = query.value.trim().toLowerCase()
   const list = [...suburbs.value]
   list.sort((a, b) => b.treeCount - a.treeCount)
@@ -113,7 +107,6 @@ function handleCheck() {
             </p>
           </div>
 
-          <!-- 浏览器自带的输入建议，不用写 JavaScript -->
           <datalist id="suburb-options">
             <option v-for="s in suburbs" :key="s.name" :value="s.postcodes[0]">
               {{ s.name }}
@@ -132,11 +125,8 @@ function handleCheck() {
   </div>
 
   <div class="container-xxl ag-section ag-rule-top">
-    <!-- 查过了就显示结果 -->
     <CanopyResult v-if="result" :suburb="result" :top-species="topSpecies" />
 
-    <!-- 还没查过就说明这个网站怎么用 -->
-    <!-- justify-content-between 把两栏推到两边，中间自然留出一条空档 -->
     <div v-else class="row g-4 g-xxl-5 justify-content-between">
       <div class="col-12 col-md-5">
         <p class="ag-label mb-2">Step one</p>
@@ -158,3 +148,4 @@ function handleCheck() {
     </div>
   </div>
 </template>
+

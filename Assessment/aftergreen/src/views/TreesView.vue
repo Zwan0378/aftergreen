@@ -23,7 +23,6 @@ const sortKey = ref('id')
 const sortAscending = ref(true)
 const page = ref(1)
 
-// 搜索和筛选
 const filtered = computed(() => {
   const text = search.value.trim().toLowerCase()
 
@@ -40,16 +39,13 @@ const filtered = computed(() => {
   })
 })
 
-// 排序
 const sorted = computed(() => {
   const direction = sortAscending.value ? 1 : -1
 
-  // 先复制一份再排。sort 会直接改原数组，不复制的话会污染上面的 filtered
   return [...filtered.value].sort((a, b) => {
     const left = a[sortKey.value]
     const right = b[sortKey.value]
 
-    // 年龄和寿命在数据集里真的会缺，这些行统一排到最后
     if (left === null) return 1
     if (right === null) return -1
 
@@ -58,11 +54,9 @@ const sorted = computed(() => {
   })
 })
 
-// 分页，每页 10 条
 const totalPages = computed(() => Math.ceil(sorted.value.length / 10))
 const paged = computed(() => sorted.value.slice((page.value - 1) * 10, page.value * 10))
 
-// 换了筛选条件就回第一页，不然会停在一个空白页上
 watch([search, precinctFilter, locationFilter], () => {
   page.value = 1
 })
@@ -134,7 +128,6 @@ function resetFilters() {
         </div>
       </form>
 
-      <!-- aria-live：筛选后结果数量变了，屏幕阅读器会自动念出来 -->
       <p class="ag-strong mb-3" aria-live="polite">
         {{ sorted.length }} of {{ trees.length }} trees
         <span v-if="sorted.length > 0" class="ag-muted ag-normal">
@@ -167,3 +160,4 @@ function resetFilters() {
     </template>
   </div>
 </template>
+

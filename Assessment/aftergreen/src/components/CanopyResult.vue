@@ -9,10 +9,8 @@ const props = defineProps({
 
 const grade = computed(() => getGrade(props.suburb.securePercent))
 
-// 剩下这些树就是要在 30 年内更替掉的。toFixed(1) 是因为浮点减法会算出 17.200000000000003
 const atRisk = computed(() => (100 - props.suburb.securePercent).toFixed(1))
 
-// A、B 底色深所以配浅色字，C 到 E 底色浅所以配墨色字，两种都过 4.5:1 对比度
 const gradeStyle = computed(() => {
   const letter = grade.value.letter
   return {
@@ -64,7 +62,6 @@ const gradeStyle = computed(() => {
           Based on {{ suburb.assessedCount.toLocaleString('en-AU') }} assessed trees.
         </p>
 
-        <!-- 下面这些数字全是从数据集算出来的，没有一个写死（BR B.2） -->
         <dl class="ag-figures">
           <div>
             <dt class="ag-hint">Public trees</dt>
@@ -96,3 +93,4 @@ const gradeStyle = computed(() => {
     </div>
   </section>
 </template>
+
