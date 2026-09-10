@@ -876,11 +876,6 @@ h4 {
   }
 }
 
-.ag-field-legend {
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 .ag-checkline {
   display: flex;
   align-items: flex-start;
@@ -972,11 +967,6 @@ h4 {
 .ag-event-getting-there {
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.ag-event-summary {
-  font-size: 0.9375rem;
-  max-width: var(--measure);
 }
 
 .ag-eventlist > .ag-card {

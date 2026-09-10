@@ -19,10 +19,6 @@ const bookings = computed(() => (currentUser.value ? bookingsFor(currentUser.val
 const openEventId = ref(null)
 const confirmation = ref(null)
 
-const intensityFilter = ref('')
-const childrenOnly = ref(false)
-const hideFull = ref(false)
-
 function placesLeftFor(event) {
   return event.capacity - event.registered - placesTakenFor(event.id)
 }
@@ -31,19 +27,9 @@ function isBooked(event) {
   return bookings.value.some((b) => b.eventId === event.id)
 }
 
-const visibleEvents = computed(() => {
-  let list = events.value
-  if (intensityFilter.value) {
-    list = list.filter((e) => e.physicalIntensity === intensityFilter.value)
-  }
-  if (childrenOnly.value) list = list.filter((e) => e.childrenWelcome)
-  if (hideFull.value) list = list.filter((e) => placesLeftFor(e) > 0)
-  return list
-})
-
 const openPlaces = computed(() => {
   let total = 0
-  for (const e of visibleEvents.value) total += placesLeftFor(e)
+  for (const e of events.value) total += placesLeftFor(e)
   return total
 })
 
@@ -76,11 +62,7 @@ function formatDate(value) {
   <div class="container-xxl ag-section">
     <div class="row">
       <div class="col-12 col-lg-9 col-xxl-8">
-        <h1 class="ag-h1 mb-3">Planting events</h1>
-        <p class="ag-lede mb-0">
-          Physical intensity, seating and toilet access are published up front, so you know
-          before you turn up whether you will be able to manage it.
-        </p>
+        <h1 class="ag-h1 mb-0">Planting events</h1>
       </div>
     </div>
   </div>
@@ -98,42 +80,14 @@ function formatDate(value) {
     <p v-if="isLoading" class="ag-hint" role="status">Loading planting events…</p>
 
     <template v-else>
-      <form class="ag-filter-grid mb-4" @submit.prevent>
-        <div class="ag-field">
-          <label for="event-intensity">Physical intensity</label>
-          <select id="event-intensity" v-model="intensityFilter" class="ag-control">
-            <option value="">Any</option>
-            <option value="Low">Low</option>
-            <option value="Moderate">Moderate</option>
-            <option value="High">High</option>
-          </select>
-        </div>
-
-        <div class="ag-field">
-          <span class="ag-field-legend">Show only</span>
-          <div class="ag-checkline">
-            <input id="event-children" v-model="childrenOnly" type="checkbox" />
-            <label for="event-children">Events where children are welcome</label>
-          </div>
-          <div class="ag-checkline">
-            <input id="event-available" v-model="hideFull" type="checkbox" />
-            <label for="event-available">Events with places left</label>
-          </div>
-        </div>
-      </form>
-
-      <p class="ag-strong mb-3" aria-live="polite">
-        {{ visibleEvents.length }} events
+      <p class="ag-strong mb-3">
+        {{ events.length }} events
         <span class="ag-muted ag-normal">&middot; {{ openPlaces }} places still open</span>
       </p>
 
-      <p v-if="visibleEvents.length === 0" class="ag-hint" role="status">
-        No events match those filters yet.
-      </p>
-
-      <div v-else class="ag-eventlist">
+      <div class="ag-eventlist">
         <EventCard
-          v-for="event in visibleEvents"
+          v-for="event in events"
           :key="event.id"
           :event="event"
           :places-left="placesLeftFor(event)"

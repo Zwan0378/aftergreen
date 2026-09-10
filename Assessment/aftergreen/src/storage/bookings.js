@@ -3,14 +3,14 @@ import { ref, watch } from 'vue'
 const KEY = 'aftergreen.bookings'
 
 const saved = localStorage.getItem(KEY)
-export const bookings = ref(saved ? JSON.parse(saved) : [])
+const bookings = ref(saved ? JSON.parse(saved) : [])
 
 watch(bookings, (value) => {
   localStorage.setItem(KEY, JSON.stringify(value))
 }, { deep: true })
 
 export function addBooking(details) {
-  const reference = 'AG-' + details.eventId.slice(-3) + '-' + (bookings.value.length + 1)
+  const reference = 'AG-' + details.eventId.slice(-3) + '-' + String(Date.now()).slice(-5)
   const booking = { ...details, reference }
   bookings.value = [...bookings.value, booking]
   return booking

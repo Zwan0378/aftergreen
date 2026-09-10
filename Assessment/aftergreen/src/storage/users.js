@@ -64,11 +64,13 @@ export async function register(details) {
   return ''
 }
 
+// Same message for unknown email and wrong password
 export async function login(email, password) {
   const user = findUser(email)
-  const hash = await hashPassword(password, user ? user.salt : '')
-  // Same message for unknown email and wrong password
-  if (user === null || hash !== user.passwordHash) return 'Email or password is incorrect.'
+  if (user === null) return 'Email or password is incorrect.'
+
+  const hash = await hashPassword(password, user.salt)
+  if (hash !== user.passwordHash) return 'Email or password is incorrect.'
 
   session.value = { email: user.email }
   return ''

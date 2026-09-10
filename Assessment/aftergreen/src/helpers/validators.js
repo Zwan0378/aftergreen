@@ -60,11 +60,9 @@ export function checkPostcodeInput(value) {
   return ''
 }
 
-
 export function checkPassword(value) {
   if (value === '') return 'Password is required.'
   if (value.length < 8) return 'Password must be at least 8 characters.'
-  if (value.length > 64) return 'Password must be 64 characters or fewer.'
   if (!/[a-z]/i.test(value) || !/\d/.test(value)) {
     return 'Password must include at least one letter and one number.'
   }

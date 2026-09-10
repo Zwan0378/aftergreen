@@ -26,8 +26,6 @@ const when = computed(() => {
   }
 })
 
-const intensityColour = { Low: '--ok', Moderate: '--c-c', High: '--alert' }
-
 const buttonLabel = computed(() => {
   if (isFull.value) return 'Registration closed'
   if (props.isOpen) return 'Close form'
@@ -35,11 +33,13 @@ const buttonLabel = computed(() => {
 })
 
 const rating = computed(() => summaryFor(props.event.id))
+const myRating = computed(() =>
+  currentUser.value ? ratingOf(props.event.id, currentUser.value.email) : null,
+)
 
-const myRating = computed({
-  get: () => (currentUser.value ? ratingOf(props.event.id, currentUser.value.email) : null),
-  set: (score) => rateEvent(props.event.id, currentUser.value.email, score),
-})
+function rate(score) {
+  rateEvent(props.event.id, currentUser.value.email, score)
+}
 </script>
 
 <template>
@@ -62,20 +62,7 @@ const myRating = computed({
       </div>
     </div>
 
-    <p class="ag-event-summary ag-muted mb-3">{{ event.summary }}</p>
-
-    <ul class="ag-tagrow list-unstyled mb-3">
-      <li>
-        <span class="ag-tag">
-          <span class="ag-dot" :style="{ background: `var(${intensityColour[event.physicalIntensity]})` }"></span>
-          {{ event.physicalIntensity }} intensity
-        </span>
-      </li>
-      <li v-if="event.childrenWelcome"><span class="ag-tag">Children welcome</span></li>
-      <li v-if="event.seatingProvided"><span class="ag-tag">Seating</span></li>
-      <li v-if="event.accessibleToilet"><span class="ag-tag">Accessible toilet</span></li>
-      <li v-if="isBooked"><span class="ag-tag ag-tag--ok">You are registered</span></li>
-    </ul>
+    <p v-if="isBooked" class="mb-3"><span class="ag-tag ag-tag--ok">You are registered</span></p>
 
     <p class="ag-event-getting-there mb-3">{{ event.publicTransport }}</p>
 
@@ -110,7 +97,7 @@ const myRating = computed({
         </p>
 
         <div v-if="currentUser" class="ag-rating-mine">
-          <StarRating v-model="myRating" :name="'rating-' + event.id" />
+          <StarRating :model-value="myRating" :name="'rating-' + event.id" @update:model-value="rate" />
           <span class="ag-hint">{{ myRating ? 'Your rating: ' + myRating : 'Rate this event' }}</span>
         </div>
         <RouterLink v-else class="ag-hint" :to="{ name: 'login' }">
