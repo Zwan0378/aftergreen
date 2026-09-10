@@ -62,11 +62,7 @@ async function handleSubmit() {
     <div class="row justify-content-center">
       <div class="col-12 col-md-8 col-lg-6 col-xxl-5">
         <p class="ag-label mb-2">New volunteer</p>
-        <h1 class="ag-h1 mb-3">Create an account</h1>
-        <p class="ag-lede mb-4">
-          One account lets you register for planting days and rate the ones you attend.
-          Coordinator accounts are set up by AfterGreen, not through this form.
-        </p>
+        <h1 class="ag-h1 mb-4">Create an account</h1>
 
         <form class="ag-card" novalidate @submit.prevent="handleSubmit">
           <p class="ag-hint mb-3">Fields marked with an asterisk are required.</p>

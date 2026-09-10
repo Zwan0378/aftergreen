@@ -54,12 +54,7 @@ async function handleSubmit() {
   <div class="container-xxl ag-section">
     <div class="row justify-content-center">
       <div class="col-12 col-md-8 col-lg-6 col-xxl-5">
-        <p class="ag-label mb-2">Volunteers and coordinators</p>
-        <h1 class="ag-h1 mb-3">Log in</h1>
-        <p class="ag-lede mb-4">
-          Registering for a planting day and rating events need an account, so your places
-          and ratings stay with you.
-        </p>
+        <h1 class="ag-h1 mb-4">Log in</h1>
 
         <form class="ag-card" novalidate @submit.prevent="handleSubmit">
           <div aria-live="assertive">

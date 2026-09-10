@@ -18,10 +18,7 @@ const rows = computed(() => {
   <figure class="mb-0">
     <figcaption class="ag-chart-head">
       <span class="ag-chart-title">Still standing in 2056</span>
-      <span class="ag-label">Per cent of trees</span>
     </figcaption>
-
-    <p class="ag-label mb-2">Safest</p>
 
     <div class="ag-chart">
       <div
@@ -37,8 +34,6 @@ const rows = computed(() => {
         <span class="ag-mono ag-chart-value">{{ row.securePercent.toFixed(1) }}</span>
       </div>
     </div>
-
-    <p class="ag-label mt-2 mb-0">Most at risk</p>
   </figure>
 </template>
 

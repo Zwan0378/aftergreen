@@ -73,10 +73,7 @@ function handleCheck() {
   <div class="container-xxl ag-section">
     <div class="ag-hero">
       <div>
-        <h1 class="ag-h1 mb-3">How much of your street will still be standing in 2056?</h1>
-        <p class="ag-lede mb-4">
-          Melbourne records how long every public tree has left. Enter a postcode.
-        </p>
+        <h1 class="ag-h1 mb-4">How much of your street will still be standing in 2056?</h1>
 
         <form class="ag-lookup" novalidate @submit.prevent="handleCheck">
           <div class="ag-field">
@@ -93,15 +90,11 @@ function handleCheck() {
                 :class="{ 'is-invalid': lookupError }"
                 list="suburb-options"
                 autocomplete="postal-code"
-                aria-describedby="canopy-hint"
                 :aria-invalid="lookupError !== ''"
               />
               <button type="submit" class="ag-btn">Check my street</button>
             </div>
 
-            <span id="canopy-hint" class="ag-hint">
-              No account needed. Try 3053, 3002 or Docklands.
-            </span>
             <p v-if="lookupError" class="ag-error mb-0">
               <span aria-hidden="true">&#9888;</span><span>{{ lookupError }}</span>
             </p>
@@ -124,28 +117,8 @@ function handleCheck() {
     </div>
   </div>
 
-  <div class="container-xxl ag-section ag-rule-top">
-    <CanopyResult v-if="result" :suburb="result" :top-species="topSpecies" />
-
-    <div v-else class="row g-4 g-xxl-5 justify-content-between">
-      <div class="col-12 col-md-5">
-        <p class="ag-label mb-2">Step one</p>
-        <h2 class="ag-h2 mb-2">Find out where you stand</h2>
-        <p class="ag-prose mb-0 ag-muted">
-          One field, no account, no newsletter. The answer is a single A to E grade rather
-          than a table of percentages, because a grade is something a person can act on.
-        </p>
-      </div>
-
-      <div class="col-12 col-md-5">
-        <p class="ag-label mb-2">Step two</p>
-        <h2 class="ag-h2 mb-2">Turn that into a Saturday</h2>
-        <p class="ag-prose mb-0 ag-muted">
-          Every planting event publishes its physical intensity, seating and toilet access
-          before you commit, rather than after you arrive.
-        </p>
-      </div>
-    </div>
+  <div v-if="result" class="container-xxl ag-section ag-rule-top">
+    <CanopyResult :suburb="result" :top-species="topSpecies" />
   </div>
 </template>
 
