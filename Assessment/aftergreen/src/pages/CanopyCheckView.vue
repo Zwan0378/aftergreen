@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { checkPostcodeInput } from '../utils/validators'
+import { checkPostcodeInput } from '../helpers/validators'
 import SuburbChart from '../components/SuburbChart.vue'
 import CanopyResult from '../components/CanopyResult.vue'
 

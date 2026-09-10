@@ -8,7 +8,8 @@ import {
   checkAccessNeeds,
   checkNotes,
   checkConsent,
-} from '../utils/validators'
+} from '../helpers/validators'
+import { currentUser } from '../storage/users'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -17,9 +18,10 @@ const props = defineProps({
 
 const emit = defineEmits(['registered', 'cancel'])
 
+// Name and email start from the signed-in account
 const form = reactive({
-  fullName: '',
-  email: '',
+  fullName: currentUser.value.fullName,
+  email: currentUser.value.email,
   mobile: '',
   partySize: 1,
   accessNeeds: '',

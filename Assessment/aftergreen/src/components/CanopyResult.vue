@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { getGrade } from '../utils/canopy'
+import { getGrade } from '../helpers/canopy'
 
 const props = defineProps({
   suburb: { type: Object, required: true },
@@ -11,13 +11,10 @@ const grade = computed(() => getGrade(props.suburb.securePercent))
 
 const atRisk = computed(() => (100 - props.suburb.securePercent).toFixed(1))
 
-const gradeStyle = computed(() => {
-  const letter = grade.value.letter
-  return {
-    background: `var(${grade.value.colour})`,
-    color: letter === 'A' || letter === 'B' ? 'var(--paper)' : 'var(--ink)',
-  }
-})
+const gradeStyle = computed(() => ({
+  background: `var(${grade.value.colour})`,
+  color: `var(${grade.value.ink})`,
+}))
 </script>
 
 <template>

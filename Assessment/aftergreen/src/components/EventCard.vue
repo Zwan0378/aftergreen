@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import RegistrationForm from './RegistrationForm.vue'
+import StarRating from './StarRating.vue'
+import { currentUser } from '../storage/users'
+import { rateEvent, ratingOf, summaryFor } from '../storage/ratings'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -23,12 +26,19 @@ const when = computed(() => {
   }
 })
 
-const intensityColour = { Low: '--c-a', Moderate: '--c-c', High: '--alert' }
+const intensityColour = { Low: '--ok', Moderate: '--c-c', High: '--alert' }
 
 const buttonLabel = computed(() => {
   if (isFull.value) return 'Registration closed'
   if (props.isOpen) return 'Close form'
   return 'Register'
+})
+
+const rating = computed(() => summaryFor(props.event.id))
+
+const myRating = computed({
+  get: () => (currentUser.value ? ratingOf(props.event.id, currentUser.value.email) : null),
+  set: (score) => rateEvent(props.event.id, currentUser.value.email, score),
 })
 </script>
 
@@ -90,8 +100,34 @@ const buttonLabel = computed(() => {
         }"></span>
       </div>
 
+      <div class="ag-rating-row">
+        <p class="ag-hint mb-0" aria-live="polite">
+          <template v-if="rating.count > 0">
+            <span class="ag-strong ag-rating-avg">{{ rating.average.toFixed(1) }}</span> out of 5
+            &middot; {{ rating.count }} {{ rating.count === 1 ? 'rating' : 'ratings' }}
+          </template>
+          <template v-else>No ratings yet</template>
+        </p>
+
+        <div v-if="currentUser" class="ag-rating-mine">
+          <StarRating v-model="myRating" :name="'rating-' + event.id" />
+          <span class="ag-hint">{{ myRating ? 'Your rating: ' + myRating : 'Rate this event' }}</span>
+        </div>
+        <RouterLink v-else class="ag-hint" :to="{ name: 'login' }">
+          Log in to rate
+        </RouterLink>
+      </div>
+
       <div class="ag-card-actions">
+        <RouterLink
+          v-if="!currentUser && !isFull"
+          class="ag-btn ag-btn--ghost"
+          :to="{ name: 'login' }"
+        >
+          Log in to register
+        </RouterLink>
         <button
+          v-else
           type="button"
           class="ag-btn"
           :class="{ 'ag-btn--ghost': isOpen }"

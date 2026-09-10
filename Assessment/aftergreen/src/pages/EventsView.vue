@@ -1,6 +1,8 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import EventCard from '../components/EventCard.vue'
+import { currentUser } from '../storage/users'
+import { addBooking, bookingsFor, cancelBooking, placesTakenFor } from '../storage/bookings'
 
 const events = ref([])
 const isLoading = ref(true)
@@ -11,12 +13,8 @@ onMounted(async () => {
   isLoading.value = false
 })
 
-const saved = localStorage.getItem('aftergreen.bookings')
-const bookings = ref(saved ? JSON.parse(saved) : [])
-
-watch(bookings, (value) => {
-  localStorage.setItem('aftergreen.bookings', JSON.stringify(value))
-}, { deep: true })
+// Only the signed-in user's own bookings are shown
+const bookings = computed(() => (currentUser.value ? bookingsFor(currentUser.value.email) : []))
 
 const openEventId = ref(null)
 const confirmation = ref(null)
@@ -26,11 +24,7 @@ const childrenOnly = ref(false)
 const hideFull = ref(false)
 
 function placesLeftFor(event) {
-  let mine = 0
-  for (const b of bookings.value) {
-    if (b.eventId === event.id) mine += b.partySize
-  }
-  return event.capacity - event.registered - mine
+  return event.capacity - event.registered - placesTakenFor(event.id)
 }
 
 function isBooked(event) {
@@ -65,14 +59,8 @@ function toggleForm(eventId) {
 }
 
 function handleRegistered(details) {
-  const reference = 'AG-' + details.eventId.slice(-3) + '-' + (bookings.value.length + 1)
-  bookings.value = [...bookings.value, { ...details, reference }]
-  confirmation.value = { ...details, reference }
+  confirmation.value = addBooking({ ...details, userEmail: currentUser.value.email })
   openEventId.value = null
-}
-
-function cancelBooking(reference) {
-  bookings.value = bookings.value.filter((b) => b.reference !== reference)
 }
 
 function formatDate(value) {
@@ -103,7 +91,7 @@ function formatDate(value) {
       <p class="mb-0 ag-hint">
         Reference {{ confirmation.reference }} for {{ confirmation.partySize }} at
         {{ confirmation.eventTitle }}. A briefing will be sent to {{ confirmation.email }}.
-        This registration is saved in your browser, so it is still here next visit.
+        This registration is saved to your account, so it is still here next time you log in.
       </p>
     </div>
 
@@ -159,7 +147,7 @@ function formatDate(value) {
       <section v-if="bookings.length > 0" class="mt-5">
         <h2 class="ag-h2 mb-1">Your registrations</h2>
         <p class="ag-hint mb-3">
-          {{ bookings.length }} bookings for {{ totalPeople }} places, saved in this browser.
+          {{ bookings.length }} bookings for {{ totalPeople }} places on your account.
         </p>
 
         <ul class="ag-booking-list list-unstyled mb-0">

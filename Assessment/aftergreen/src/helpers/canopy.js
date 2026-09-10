@@ -3,6 +3,7 @@ export function getGrade(percent) {
     return {
       letter: 'A',
       colour: '--c-a',
+      ink: '--paper',
       label: 'secure',
       text: 'Four in five public trees here should stand for another thirty years.',
     }
@@ -11,6 +12,7 @@ export function getGrade(percent) {
     return {
       letter: 'B',
       colour: '--c-b',
+      ink: '--ink',
       label: 'mostly secure',
       text: 'Most of the canopy is young or healthy enough to outlast the decade ahead.',
     }
@@ -19,6 +21,7 @@ export function getGrade(percent) {
     return {
       letter: 'C',
       colour: '--c-c',
+      ink: '--ink',
       label: 'in transition',
       text: 'A significant share of the canopy will need replacing within thirty years.',
     }
@@ -27,6 +30,7 @@ export function getGrade(percent) {
     return {
       letter: 'D',
       colour: '--c-d',
+      ink: '--ink',
       label: 'ageing',
       text: 'Close to half the canopy is approaching the end of its useful life.',
     }
@@ -34,6 +38,7 @@ export function getGrade(percent) {
   return {
     letter: 'E',
     colour: '--c-e',
+    ink: '--paper',
     label: 'at risk',
     text: 'More than half the public trees here reach the end of their useful life within thirty years.',
   }

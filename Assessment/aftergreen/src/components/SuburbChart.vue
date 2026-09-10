@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { getGrade } from '../utils/canopy'
+import { getGrade } from '../helpers/canopy'
 
 const props = defineProps({
   suburbs: { type: Array, required: true },
