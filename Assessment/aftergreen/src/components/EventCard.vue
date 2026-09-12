@@ -33,9 +33,11 @@ const buttonLabel = computed(() => {
 })
 
 const rating = computed(() => summaryFor(props.event.id))
-const myRating = computed(() =>
-  currentUser.value ? ratingOf(props.event.id, currentUser.value.email) : null,
-)
+
+const myRating = computed(() => {
+  if (currentUser.value === null) return null
+  return ratingOf(props.event.id, currentUser.value.email)
+})
 
 function rate(score) {
   rateEvent(props.event.id, currentUser.value.email, score)
@@ -97,7 +99,7 @@ function rate(score) {
         </p>
 
         <div v-if="currentUser" class="ag-rating-mine">
-          <StarRating :model-value="myRating" :name="'rating-' + event.id" @update:model-value="rate" />
+          <StarRating :model-value="myRating" @update:model-value="rate" />
           <span class="ag-hint">{{ myRating ? 'Your rating: ' + myRating : 'Rate this event' }}</span>
         </div>
         <RouterLink v-else class="ag-hint" :to="{ name: 'login' }">

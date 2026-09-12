@@ -37,7 +37,7 @@ const routes = [
     path: '/coordinator',
     name: 'coordinator',
     component: () => import('../pages/CoordinatorView.vue'),
-    meta: { title: 'Coordinator', roles: ['coordinator'] },
+    meta: { title: 'Coordinator', role: 'coordinator' },
   },
   {
     path: '/access-denied',
@@ -61,13 +61,13 @@ const router = createRouter({
   },
 })
 
-// Pages with roles need a login and one of the listed roles
+// Pages with a role need a login and that exact role
 router.beforeEach((to) => {
-  if (!to.meta.roles) return
+  if (!to.meta.role) return
 
   const user = currentUser.value
   if (user === null) return { name: 'login' }
-  if (!to.meta.roles.includes(user.role)) return { name: 'access-denied' }
+  if (user.role !== to.meta.role) return { name: 'access-denied' }
 })
 
 router.afterEach((to) => {

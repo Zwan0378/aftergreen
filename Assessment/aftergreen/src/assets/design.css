@@ -1086,28 +1086,21 @@ h4 {
 .ag-stars {
   display: inline-flex;
   gap: 0.1rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .ag-star {
   font-size: 1.5rem;
   line-height: 1;
   color: var(--c-track);
-  cursor: pointer;
+  background: none;
+  border: 0;
   padding: 0.1rem;
-  border-radius: 4px;
+  cursor: pointer;
 }
 
 .ag-star.is-on,
 .ag-star:hover {
   color: var(--c-c);
-}
-
-.ag-star:has(input:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
 }
 
 /* Coordinator page (BR C.2) */

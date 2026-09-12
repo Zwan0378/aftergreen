@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { checkEmail } from '../helpers/validators'
 import { login } from '../storage/users'
@@ -8,42 +8,29 @@ const router = useRouter()
 
 const form = reactive({ email: '', password: '' })
 const errors = reactive({ email: '', password: '' })
-const tried = ref(false)
 const loginError = ref('')
 
-function validate(name) {
-  if (name === 'email') errors.email = checkEmail(form.email)
-  if (name === 'password') errors.password = form.password === '' ? 'Password is required.' : ''
+function validateEmail() {
+  errors.email = checkEmail(form.email)
 }
 
-function recheck(name) {
-  if (errors[name] !== '') validate(name)
-}
-
-const errorList = computed(() => {
-  const list = []
-  for (const name of ['email', 'password']) {
-    if (errors[name] !== '') list.push({ name: name, message: errors[name] })
+function validatePassword() {
+  if (form.password === '') {
+    errors.password = 'Password is required.'
+  } else {
+    errors.password = ''
   }
-  return list
-})
+}
 
 async function handleSubmit() {
-  tried.value = true
   loginError.value = ''
-  validate('email')
-  validate('password')
-
-  if (errorList.value.length > 0) {
-    document.getElementById('login-' + errorList.value[0].name).focus()
-    return
-  }
+  validateEmail()
+  validatePassword()
+  if (errors.email !== '' || errors.password !== '') return
 
   loginError.value = await login(form.email, form.password)
-
   if (loginError.value !== '') {
     form.password = ''
-    document.getElementById('login-password').focus()
     return
   }
   router.push({ name: 'events' })
@@ -57,18 +44,8 @@ async function handleSubmit() {
         <h1 class="ag-h1 mb-4">Log in</h1>
 
         <form class="ag-card" novalidate @submit.prevent="handleSubmit">
-          <div aria-live="assertive">
-            <div v-if="tried && errorList.length > 0" class="ag-alert mb-3" role="alert">
-              <p class="ag-strong mb-2">There are {{ errorList.length }} problems with this form:</p>
-              <ul class="mb-0 ps-3">
-                <li v-for="item in errorList" :key="item.name">
-                  <a :href="'#login-' + item.name">{{ item.message }}</a>
-                </li>
-              </ul>
-            </div>
-            <div v-if="loginError" class="ag-alert mb-3" role="alert">
-              <p class="ag-strong mb-0">{{ loginError }}</p>
-            </div>
+          <div v-if="loginError" class="ag-alert mb-3" role="alert">
+            <p class="ag-strong mb-0">{{ loginError }}</p>
           </div>
 
           <div class="ag-formgrid">
@@ -81,9 +58,7 @@ async function handleSubmit() {
                 class="ag-control"
                 :class="{ 'is-invalid': errors.email }"
                 autocomplete="email"
-                :aria-invalid="errors.email !== ''"
-                @blur="validate('email')"
-                @input="recheck('email')"
+                @blur="validateEmail"
               />
               <p v-if="errors.email" class="ag-error mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
@@ -99,9 +74,7 @@ async function handleSubmit() {
                 class="ag-control"
                 :class="{ 'is-invalid': errors.password }"
                 autocomplete="current-password"
-                :aria-invalid="errors.password !== ''"
-                @blur="validate('password')"
-                @input="recheck('password')"
+                @blur="validatePassword"
               />
               <p v-if="errors.password" class="ag-error mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>

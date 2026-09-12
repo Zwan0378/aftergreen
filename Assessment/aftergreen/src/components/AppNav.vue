@@ -1,19 +1,8 @@
 <script setup>
-import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { currentUser, isCoordinator, logout } from '../storage/users'
+import { currentUser, logout } from '../storage/users'
 
 const router = useRouter()
-
-const links = computed(() => {
-  const list = [
-    { name: 'canopy-check', label: 'Check' },
-    { name: 'trees', label: 'Explore' },
-    { name: 'events', label: 'Events' },
-  ]
-  if (isCoordinator.value) list.push({ name: 'coordinator', label: 'Coordinator' })
-  return list
-})
 
 function handleLogout() {
   logout()
@@ -26,13 +15,15 @@ function handleLogout() {
     <RouterLink class="ag-pill ag-brand" :to="{ name: 'canopy-check' }">AfterGreen</RouterLink>
 
     <nav class="ag-pill ag-navpill" aria-label="Main">
+      <RouterLink class="ag-navlink" :to="{ name: 'canopy-check' }">Check</RouterLink>
+      <RouterLink class="ag-navlink" :to="{ name: 'trees' }">Explore</RouterLink>
+      <RouterLink class="ag-navlink" :to="{ name: 'events' }">Events</RouterLink>
       <RouterLink
-        v-for="link in links"
-        :key="link.name"
+        v-if="currentUser && currentUser.role === 'coordinator'"
         class="ag-navlink"
-        :to="{ name: link.name }"
+        :to="{ name: 'coordinator' }"
       >
-        {{ link.label }}
+        Coordinator
       </RouterLink>
     </nav>
 

@@ -1,23 +1,23 @@
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 
-const KEY = 'aftergreen.bookings'
+const savedBookings = localStorage.getItem('aftergreen.bookings')
+const bookings = ref(savedBookings ? JSON.parse(savedBookings) : [])
 
-const saved = localStorage.getItem(KEY)
-const bookings = ref(saved ? JSON.parse(saved) : [])
-
-watch(bookings, (value) => {
-  localStorage.setItem(KEY, JSON.stringify(value))
-}, { deep: true })
+function saveBookings() {
+  localStorage.setItem('aftergreen.bookings', JSON.stringify(bookings.value))
+}
 
 export function addBooking(details) {
-  const reference = 'AG-' + details.eventId.slice(-3) + '-' + String(Date.now()).slice(-5)
-  const booking = { ...details, reference }
-  bookings.value = [...bookings.value, booking]
+  const booking = details
+  booking.reference = 'AG-' + details.eventId.slice(-3) + '-' + String(Date.now()).slice(-5)
+  bookings.value.push(booking)
+  saveBookings()
   return booking
 }
 
 export function cancelBooking(reference) {
   bookings.value = bookings.value.filter((b) => b.reference !== reference)
+  saveBookings()
 }
 
 export function bookingsFor(email) {

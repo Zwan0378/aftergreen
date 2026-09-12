@@ -14,7 +14,10 @@ onMounted(async () => {
 })
 
 // Only the signed-in user's own bookings are shown
-const bookings = computed(() => (currentUser.value ? bookingsFor(currentUser.value.email) : []))
+const bookings = computed(() => {
+  if (currentUser.value === null) return []
+  return bookingsFor(currentUser.value.email)
+})
 
 const openEventId = ref(null)
 const confirmation = ref(null)
@@ -45,7 +48,8 @@ function toggleForm(eventId) {
 }
 
 function handleRegistered(details) {
-  confirmation.value = addBooking({ ...details, userEmail: currentUser.value.email })
+  details.userEmail = currentUser.value.email
+  confirmation.value = addBooking(details)
   openEventId.value = null
 }
 

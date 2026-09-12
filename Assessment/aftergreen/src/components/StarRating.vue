@@ -1,31 +1,23 @@
 <script setup>
 defineProps({
   modelValue: { type: Number, default: null },
-  name: { type: String, required: true },
 })
 
 const emit = defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <fieldset class="ag-stars">
-    <legend class="visually-hidden">Your rating out of 5</legend>
-    <label
+  <div class="ag-stars">
+    <button
       v-for="n in 5"
       :key="n"
+      type="button"
       class="ag-star"
-      :class="{ 'is-on': n <= (modelValue || 0) }"
+      :class="{ 'is-on': n <= modelValue }"
+      :aria-label="n + (n === 1 ? ' star' : ' stars')"
+      @click="emit('update:modelValue', n)"
     >
-      <input
-        class="visually-hidden"
-        type="radio"
-        :name="name"
-        :value="n"
-        :checked="modelValue === n"
-        @change="emit('update:modelValue', n)"
-      />
-      <span aria-hidden="true">&#9733;</span>
-      <span class="visually-hidden">{{ n }} {{ n === 1 ? 'star' : 'stars' }}</span>
-    </label>
-  </fieldset>
+      &#9733;
+    </button>
+  </div>
 </template>

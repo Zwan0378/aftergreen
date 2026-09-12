@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { bookingsForEvent, placesTakenFor } from '../storage/bookings'
 import { summaryFor } from '../storage/ratings'
 
@@ -11,15 +11,6 @@ onMounted(async () => {
   events.value = await response.json()
   isLoading.value = false
 })
-
-const rows = computed(() =>
-  events.value.map((event) => ({
-    event: event,
-    bookings: bookingsForEvent(event.id),
-    taken: event.registered + placesTakenFor(event.id),
-    rating: summaryFor(event.id),
-  })),
-)
 
 const accessLabels = {
   none: 'None',
@@ -46,38 +37,39 @@ function formatDate(value) {
 
     <template v-else>
       <div class="ag-coord-list">
-        <section v-for="row in rows" :key="row.event.id" class="ag-card" :aria-labelledby="'coord-' + row.event.id">
+        <section v-for="event in events" :key="event.id" class="ag-card" :aria-labelledby="'coord-' + event.id">
           <div class="ag-card-top mb-2">
             <div>
-              <h2 :id="'coord-' + row.event.id" class="ag-h3 mb-1">{{ row.event.title }}</h2>
+              <h2 :id="'coord-' + event.id" class="ag-h3 mb-1">{{ event.title }}</h2>
               <p class="ag-hint mb-0">
-                {{ formatDate(row.event.date) }} &middot; {{ row.event.precinct }}
+                {{ formatDate(event.date) }} &middot; {{ event.precinct }}
               </p>
             </div>
-            <span class="ag-tag" :class="{ 'ag-danger': row.taken >= row.event.capacity }">
-              {{ row.taken }} / {{ row.event.capacity }} places
+            <span class="ag-tag">
+              {{ event.registered + placesTakenFor(event.id) }} / {{ event.capacity }} places
             </span>
           </div>
 
           <p class="ag-strong mb-3">
-            {{ row.bookings.length }} site registrations
+            {{ bookingsForEvent(event.id).length }} site registrations
             <span class="ag-muted ag-normal">
               &middot;
-              <template v-if="row.rating.count > 0">
-                rated {{ row.rating.average.toFixed(1) }} out of 5 by {{ row.rating.count }}
-                {{ row.rating.count === 1 ? 'volunteer' : 'volunteers' }}
+              <template v-if="summaryFor(event.id).count > 0">
+                rated {{ summaryFor(event.id).average.toFixed(1) }} out of 5 by
+                {{ summaryFor(event.id).count }}
+                {{ summaryFor(event.id).count === 1 ? 'volunteer' : 'volunteers' }}
               </template>
               <template v-else>no ratings yet</template>
             </span>
           </p>
 
-          <p v-if="row.bookings.length === 0" class="ag-hint mb-0">
+          <p v-if="bookingsForEvent(event.id).length === 0" class="ag-hint mb-0">
             No registrations through the site yet.
           </p>
 
           <div v-else class="ag-tablewrap ag-tablewrap--scroll">
             <table class="ag-table">
-              <caption class="visually-hidden">Registrations for {{ row.event.title }}</caption>
+              <caption class="visually-hidden">Registrations for {{ event.title }}</caption>
               <thead>
                 <tr>
                   <th scope="col">Reference</th>
@@ -89,7 +81,7 @@ function formatDate(value) {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="b in row.bookings" :key="b.reference">
+                <tr v-for="b in bookingsForEvent(event.id)" :key="b.reference">
                   <td class="ag-mono">{{ b.reference }}</td>
                   <td class="ag-strong">{{ b.fullName }}</td>
                   <td>
