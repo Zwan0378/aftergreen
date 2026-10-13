@@ -1,5 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import CanopyCheckView from '../pages/CanopyCheckView.vue'
+import TreesView from '../pages/TreesView.vue'
+import EventsView from '../pages/EventsView.vue'
+import LoginView from '../pages/LoginView.vue'
+import RegisterView from '../pages/RegisterView.vue'
+import CoordinatorView from '../pages/CoordinatorView.vue'
+import AccessDeniedView from '../pages/AccessDeniedView.vue'
+import NotFoundView from '../pages/NotFoundView.vue'
 import { currentUser } from '../storage/users'
 
 const routes = [
@@ -12,43 +19,43 @@ const routes = [
   {
     path: '/trees',
     name: 'trees',
-    component: () => import('../pages/TreesView.vue'),
+    component: TreesView,
     meta: { title: 'Tree Explorer' },
   },
   {
     path: '/events',
     name: 'events',
-    component: () => import('../pages/EventsView.vue'),
+    component: EventsView,
     meta: { title: 'Planting Events' },
   },
   {
     path: '/login',
     name: 'login',
-    component: () => import('../pages/LoginView.vue'),
+    component: LoginView,
     meta: { title: 'Log in' },
   },
   {
     path: '/register',
     name: 'register',
-    component: () => import('../pages/RegisterView.vue'),
+    component: RegisterView,
     meta: { title: 'Create an account' },
   },
   {
     path: '/coordinator',
     name: 'coordinator',
-    component: () => import('../pages/CoordinatorView.vue'),
+    component: CoordinatorView,
     meta: { title: 'Coordinator', role: 'coordinator' },
   },
   {
     path: '/access-denied',
     name: 'access-denied',
-    component: () => import('../pages/AccessDeniedView.vue'),
+    component: AccessDeniedView,
     meta: { title: 'Access denied' },
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: () => import('../pages/NotFoundView.vue'),
+    component: NotFoundView,
     meta: { title: 'Page not found' },
   },
 ]
@@ -56,9 +63,6 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior() {
-    return { top: 0 }
-  },
 })
 
 // Pages with a role need a login and that exact role

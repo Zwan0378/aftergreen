@@ -11,10 +11,14 @@ const grade = computed(() => getGrade(props.suburb.securePercent))
 
 const atRisk = computed(() => (100 - props.suburb.securePercent).toFixed(1))
 
-const gradeStyle = computed(() => ({
-  background: `var(${grade.value.colour})`,
-  color: `var(${grade.value.ink})`,
-}))
+const letters = ['A', 'B', 'C', 'D', 'E']
+
+const gradeStyle = computed(() => {
+  return {
+    background: 'var(' + grade.value.colour + ')',
+    color: 'var(' + grade.value.ink + ')',
+  }
+})
 </script>
 
 <template>
@@ -29,9 +33,9 @@ const gradeStyle = computed(() => ({
           The canopy in {{ suburb.name }} is {{ grade.label }}.
         </h2>
 
-        <div class="ag-ramp mb-1" role="img" :aria-label="`Grade ${grade.letter} of A to E`">
+        <div class="ag-ramp mb-1" role="img" :aria-label="'Grade ' + grade.letter + ' of A to E'">
           <i
-            v-for="letter in ['A', 'B', 'C', 'D', 'E']"
+            v-for="letter in letters"
             :key="letter"
             :class="{ 'is-current': letter === grade.letter }"
           ></i>
@@ -50,9 +54,9 @@ const gradeStyle = computed(() => ({
           :aria-valuenow="suburb.securePercent"
           aria-valuemin="0"
           aria-valuemax="100"
-          :aria-label="`Share of trees in ${suburb.name} with more than 30 years of useful life left`"
+          :aria-label="'Share of trees in ' + suburb.name + ' with more than 30 years of useful life left'"
         >
-          <span :style="{ width: suburb.securePercent + '%', background: `var(${grade.colour})` }"></span>
+          <span :style="{ width: suburb.securePercent + '%', background: 'var(' + grade.colour + ')' }"></span>
         </div>
         <p class="ag-hint mt-2 mb-0">
           The other {{ atRisk }}% reach the end of their useful life sooner.

@@ -3,7 +3,7 @@ export function checkFullName(value) {
   if (name === '') return 'Full name is required.'
   if (name.length < 2) return 'Full name must be at least 2 characters.'
   if (name.length > 60) return 'Full name must be 60 characters or fewer.'
-  if (!/^[\p{L}][\p{L}\s'.-]*$/u.test(name)) {
+  if (!/^[A-Za-z][A-Za-z\s'.-]*$/.test(name)) {
     return 'Use letters, spaces, hyphens and apostrophes only.'
   }
   return ''
@@ -30,7 +30,7 @@ export function checkMobile(value) {
 export function checkPartySize(value, max) {
   if (value === '') return 'Number of people is required.'
   if (!Number.isInteger(value)) return 'Number of people must be a whole number.'
-  if (value < 1 || value > max) return `Number of people must be between 1 and ${max}.`
+  if (value < 1 || value > max) return 'Number of people must be between 1 and ' + max + '.'
   return ''
 }
 

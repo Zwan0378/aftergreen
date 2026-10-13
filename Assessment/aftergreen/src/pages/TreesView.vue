@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import TreeTable from '../components/TreeTable.vue'
 
 const trees = ref([])
@@ -23,43 +23,59 @@ const sortKey = ref('id')
 const sortAscending = ref(true)
 const page = ref(1)
 
+// Trees that match the search box and the two dropdowns
 const filtered = computed(() => {
   const text = search.value.trim().toLowerCase()
+  const list = []
 
-  return trees.value.filter((tree) => {
-    if (precinctFilter.value !== '' && tree.precinct !== precinctFilter.value) return false
-    if (locationFilter.value !== '' && tree.locatedIn !== locationFilter.value) return false
-    if (text === '') return true
+  for (const tree of trees.value) {
+    if (precinctFilter.value !== '' && tree.precinct !== precinctFilter.value) continue
+    if (locationFilter.value !== '' && tree.locatedIn !== locationFilter.value) continue
 
-    return (
-      tree.commonName.toLowerCase().includes(text) ||
-      tree.scientificName.toLowerCase().includes(text) ||
-      String(tree.id).includes(text)
-    )
-  })
+    if (text !== '') {
+      const name = tree.commonName.toLowerCase()
+      const scientific = tree.scientificName.toLowerCase()
+      const id = String(tree.id)
+      if (!name.includes(text) && !scientific.includes(text) && !id.includes(text)) continue
+    }
+
+    list.push(tree)
+  }
+
+  return list
 })
 
+// Compare two trees by the selected column
+function compareTrees(a, b) {
+  const left = a[sortKey.value]
+  const right = b[sortKey.value]
+
+  if (left === null) return 1
+  if (right === null) return -1
+
+  let result = 0
+  if (left < right) result = -1
+  if (left > right) result = 1
+  if (!sortAscending.value) result = -result
+  return result
+}
+
 const sorted = computed(() => {
-  const direction = sortAscending.value ? 1 : -1
-
-  return [...filtered.value].sort((a, b) => {
-    const left = a[sortKey.value]
-    const right = b[sortKey.value]
-
-    if (left === null) return 1
-    if (right === null) return -1
-
-    if (typeof left === 'number') return (left - right) * direction
-    return left.localeCompare(right) * direction
-  })
+  const list = filtered.value.slice()
+  list.sort(compareTrees)
+  return list
 })
 
 const totalPages = computed(() => Math.ceil(sorted.value.length / 10))
-const paged = computed(() => sorted.value.slice((page.value - 1) * 10, page.value * 10))
 
-watch([search, precinctFilter, locationFilter], () => {
-  page.value = 1
+const paged = computed(() => {
+  const start = (page.value - 1) * 10
+  return sorted.value.slice(start, start + 10)
 })
+
+function goToFirstPage() {
+  page.value = 1
+}
 
 function toggleSort(key) {
   if (sortKey.value === key) {
@@ -74,6 +90,7 @@ function resetFilters() {
   search.value = ''
   precinctFilter.value = ''
   locationFilter.value = ''
+  page.value = 1
 }
 </script>
 
@@ -103,12 +120,13 @@ function resetFilters() {
             type="search"
             class="ag-control"
             placeholder="London Plane, Eucalyptus, 1023218"
+            @input="goToFirstPage"
           />
         </div>
 
         <div class="ag-field">
           <label for="tree-precinct">Precinct</label>
-          <select id="tree-precinct" v-model="precinctFilter" class="ag-control">
+          <select id="tree-precinct" v-model="precinctFilter" class="ag-control" @change="goToFirstPage">
             <option value="">All precincts</option>
             <option v-for="s in suburbs" :key="s.name" :value="s.name">{{ s.name }}</option>
           </select>
@@ -116,7 +134,7 @@ function resetFilters() {
 
         <div class="ag-field">
           <label for="tree-location">Position</label>
-          <select id="tree-location" v-model="locationFilter" class="ag-control">
+          <select id="tree-location" v-model="locationFilter" class="ag-control" @change="goToFirstPage">
             <option value="">Anywhere</option>
             <option value="Street">Street</option>
             <option value="Park">Park</option>
@@ -160,4 +178,3 @@ function resetFilters() {
     </template>
   </div>
 </template>
-

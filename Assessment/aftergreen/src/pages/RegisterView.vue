@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   checkFullName,
@@ -11,24 +11,24 @@ import { register } from '../storage/users'
 
 const router = useRouter()
 
-const form = reactive({ fullName: '', email: '', password: '', confirm: '' })
-const errors = reactive({ fullName: '', email: '', password: '', confirm: '' })
+const form = ref({ fullName: '', email: '', password: '', confirm: '' })
+const errors = ref({ fullName: '', email: '', password: '', confirm: '' })
 const registerError = ref('')
 
 function validateFullName() {
-  errors.fullName = checkFullName(form.fullName)
+  errors.value.fullName = checkFullName(form.value.fullName)
 }
 
 function validateEmail() {
-  errors.email = checkEmail(form.email)
+  errors.value.email = checkEmail(form.value.email)
 }
 
 function validatePassword() {
-  errors.password = checkPassword(form.password)
+  errors.value.password = checkPassword(form.value.password)
 }
 
 function validateConfirm() {
-  errors.confirm = checkPasswordConfirm(form.confirm, form.password)
+  errors.value.confirm = checkPasswordConfirm(form.value.confirm, form.value.password)
 }
 
 async function handleSubmit() {
@@ -37,11 +37,10 @@ async function handleSubmit() {
   validateEmail()
   validatePassword()
   validateConfirm()
-  if (errors.fullName !== '' || errors.email !== '' || errors.password !== '' || errors.confirm !== '') {
-    return
-  }
+  if (errors.value.fullName !== '' || errors.value.email !== '') return
+  if (errors.value.password !== '' || errors.value.confirm !== '') return
 
-  registerError.value = await register(form)
+  registerError.value = await register(form.value)
   if (registerError.value !== '') return
   router.push({ name: 'events' })
 }

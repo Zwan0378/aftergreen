@@ -7,10 +7,20 @@ const props = defineProps({
   highlight: { type: String, default: '' },
 })
 
+// Suburbs sorted from safest to most at risk, each with its grade colour
 const rows = computed(() => {
-  const list = [...props.suburbs]
+  const list = props.suburbs.slice()
   list.sort((a, b) => b.securePercent - a.securePercent)
-  return list.map((s) => ({ ...s, colour: getGrade(s.securePercent).colour }))
+
+  const rows = []
+  for (const s of list) {
+    rows.push({
+      name: s.name,
+      securePercent: s.securePercent,
+      colour: getGrade(s.securePercent).colour,
+    })
+  }
+  return rows
 })
 </script>
 
@@ -29,7 +39,7 @@ const rows = computed(() => {
       >
         <span>{{ row.name }}</span>
         <span class="ag-chart-bar">
-          <span :style="{ width: row.securePercent + '%', background: `var(${row.colour})` }"></span>
+          <span :style="{ width: row.securePercent + '%', background: 'var(' + row.colour + ')' }"></span>
         </span>
         <span class="ag-mono ag-chart-value">{{ row.securePercent.toFixed(1) }}</span>
       </div>

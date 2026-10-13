@@ -1,24 +1,24 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { checkEmail } from '../helpers/validators'
 import { login } from '../storage/users'
 
 const router = useRouter()
 
-const form = reactive({ email: '', password: '' })
-const errors = reactive({ email: '', password: '' })
+const form = ref({ email: '', password: '' })
+const errors = ref({ email: '', password: '' })
 const loginError = ref('')
 
 function validateEmail() {
-  errors.email = checkEmail(form.email)
+  errors.value.email = checkEmail(form.value.email)
 }
 
 function validatePassword() {
-  if (form.password === '') {
-    errors.password = 'Password is required.'
+  if (form.value.password === '') {
+    errors.value.password = 'Password is required.'
   } else {
-    errors.password = ''
+    errors.value.password = ''
   }
 }
 
@@ -26,11 +26,11 @@ async function handleSubmit() {
   loginError.value = ''
   validateEmail()
   validatePassword()
-  if (errors.email !== '' || errors.password !== '') return
+  if (errors.value.email !== '' || errors.value.password !== '') return
 
-  loginError.value = await login(form.email, form.password)
+  loginError.value = await login(form.value.email, form.value.password)
   if (loginError.value !== '') {
-    form.password = ''
+    form.value.password = ''
     return
   }
   router.push({ name: 'events' })

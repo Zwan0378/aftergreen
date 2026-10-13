@@ -17,21 +17,24 @@ const columns = [
 
 function sortIcon(key) {
   if (props.sortKey !== key) return '↕'
-  return props.sortAscending ? '↑' : '↓'
+  if (props.sortAscending) return '↑'
+  return '↓'
 }
 
 function sortState(key) {
   if (props.sortKey !== key) return 'none'
-  return props.sortAscending ? 'ascending' : 'descending'
+  if (props.sortAscending) return 'ascending'
+  return 'descending'
 }
 
+// Dot colour for how many years of useful life are left
 function lifeColour(years) {
-  if (years === null) return '--c-track'
-  if (years > 40) return '--c-a'
-  if (years > 30) return '--c-b'
-  if (years > 20) return '--c-c'
-  if (years > 10) return '--c-d'
-  return '--c-e'
+  if (years === null) return 'var(--c-track)'
+  if (years > 40) return 'var(--c-a)'
+  if (years > 30) return 'var(--c-b)'
+  if (years > 20) return 'var(--c-c)'
+  if (years > 10) return 'var(--c-d)'
+  return 'var(--c-e)'
 }
 </script>
 
@@ -71,7 +74,7 @@ function lifeColour(years) {
             </td>
             <td>
               <span class="ag-life">
-                <span class="ag-dot" :style="{ background: `var(${lifeColour(tree.uleYears)})` }"></span>
+                <span class="ag-dot" :style="{ background: lifeColour(tree.uleYears) }"></span>
                 <span v-if="tree.usefulLife">{{ tree.usefulLife }}</span>
                 <span v-else>Not assessed</span>
               </span>
@@ -97,7 +100,7 @@ function lifeColour(years) {
         </p>
         <p class="ag-hint mb-0">
           <span class="ag-life">
-            <span class="ag-dot" :style="{ background: `var(${lifeColour(tree.uleYears)})` }"></span>
+            <span class="ag-dot" :style="{ background: lifeColour(tree.uleYears) }"></span>
             <span v-if="tree.usefulLife">{{ tree.usefulLife }}</span>
             <span v-else>Not assessed</span>
           </span>

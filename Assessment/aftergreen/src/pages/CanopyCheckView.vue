@@ -21,18 +21,25 @@ const query = ref('')
 const lookupError = ref('')
 const result = ref(null)
 
+// The five most common species in the chosen precinct
 const topSpecies = computed(() => {
-  const counts = {}
+  const list = []
+
   for (const tree of trees.value) {
-    if (tree.precinct === result.value.name) {
-      counts[tree.commonName] = (counts[tree.commonName] || 0) + 1
+    if (tree.precinct !== result.value.name) continue
+
+    let found = null
+    for (const item of list) {
+      if (item.name === tree.commonName) found = item
+    }
+
+    if (found === null) {
+      list.push({ name: tree.commonName, count: 1 })
+    } else {
+      found.count += 1
     }
   }
 
-  const list = []
-  for (const name in counts) {
-    list.push({ name: name, count: counts[name] })
-  }
   list.sort((a, b) => b.count - a.count)
   return list.slice(0, 5)
 })
@@ -46,7 +53,7 @@ function handleCheck() {
   }
 
   const text = query.value.trim().toLowerCase()
-  const list = [...suburbs.value]
+  const list = suburbs.value.slice()
   list.sort((a, b) => b.treeCount - a.treeCount)
 
   let found = null
@@ -58,7 +65,7 @@ function handleCheck() {
   }
 
   if (found === null) {
-    lookupError.value = `We hold no City of Melbourne tree records for “${query.value}”. This dataset covers 13 precincts, so try 3053 or Kensington.`
+    lookupError.value = 'We hold no City of Melbourne tree records for "' + query.value + '". This dataset covers 13 precincts, so try 3053 or Kensington.'
     result.value = null
     document.getElementById('canopy-query').focus()
     return

@@ -78,7 +78,7 @@ function rate(score) {
       <div
         class="ag-meter"
         role="progressbar"
-        :aria-label="`Places filled for ${event.title}`"
+        :aria-label="'Places filled for ' + event.title"
         :aria-valuenow="taken"
         aria-valuemin="0"
         :aria-valuemax="event.capacity"

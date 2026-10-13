@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   checkFullName,
   checkEmail,
@@ -19,7 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['registered', 'cancel'])
 
 // Name and email start from the signed-in account
-const form = reactive({
+const form = ref({
   fullName: currentUser.value.fullName,
   email: currentUser.value.email,
   mobile: '',
@@ -29,7 +29,7 @@ const form = reactive({
   consent: false,
 })
 
-const errors = reactive({
+const errors = ref({
   fullName: '',
   email: '',
   mobile: '',
@@ -39,55 +39,65 @@ const errors = reactive({
   consent: '',
 })
 
-const tried = ref(false)
-
 const maxPeople = computed(() => Math.min(4, props.placesLeft))
 
-function validate(name) {
-  if (name === 'fullName') errors.fullName = checkFullName(form.fullName)
-  if (name === 'email') errors.email = checkEmail(form.email)
-  if (name === 'mobile') errors.mobile = checkMobile(form.mobile)
-  if (name === 'partySize') errors.partySize = checkPartySize(form.partySize, maxPeople.value)
-  if (name === 'accessNeeds') errors.accessNeeds = checkAccessNeeds(form.accessNeeds)
-  if (name === 'notes') errors.notes = checkNotes(form.notes)
-  if (name === 'consent') errors.consent = checkConsent(form.consent)
+const notesLeft = computed(() => 200 - form.value.notes.length)
+
+function validateFullName() {
+  errors.value.fullName = checkFullName(form.value.fullName)
 }
 
-function recheck(name) {
-  if (errors[name] !== '') validate(name)
+function validateEmail() {
+  errors.value.email = checkEmail(form.value.email)
 }
 
-const fieldNames = ['fullName', 'email', 'mobile', 'partySize', 'accessNeeds', 'notes', 'consent']
+function validateMobile() {
+  errors.value.mobile = checkMobile(form.value.mobile)
+}
 
-const errorList = computed(() => {
-  const list = []
-  for (const name of fieldNames) {
-    if (errors[name] !== '') list.push({ name: name, message: errors[name] })
+function validatePartySize() {
+  errors.value.partySize = checkPartySize(form.value.partySize, maxPeople.value)
+}
+
+function validateAccessNeeds() {
+  errors.value.accessNeeds = checkAccessNeeds(form.value.accessNeeds)
+}
+
+function validateNotes() {
+  errors.value.notes = checkNotes(form.value.notes)
+}
+
+function validateConsent() {
+  errors.value.consent = checkConsent(form.value.consent)
+}
+
+function hasErrors() {
+  for (const key in errors.value) {
+    if (errors.value[key] !== '') return true
   }
-  return list
-})
-
-const notesLeft = computed(() => 200 - form.notes.length)
+  return false
+}
 
 function handleSubmit() {
-  tried.value = true
-  for (const name of fieldNames) validate(name)
-
-  if (errorList.value.length > 0) {
-    document.getElementById('reg-' + errorList.value[0].name).focus()
-    return
-  }
+  validateFullName()
+  validateEmail()
+  validateMobile()
+  validatePartySize()
+  validateAccessNeeds()
+  validateNotes()
+  validateConsent()
+  if (hasErrors()) return
 
   emit('registered', {
     eventId: props.event.id,
     eventTitle: props.event.title,
     eventDate: props.event.date,
-    fullName: form.fullName.trim(),
-    email: form.email.trim().toLowerCase(),
-    mobile: form.mobile.replace(/\s/g, ''),
-    partySize: form.partySize,
-    accessNeeds: form.accessNeeds,
-    notes: form.notes.trim(),
+    fullName: form.value.fullName.trim(),
+    email: form.value.email.trim().toLowerCase(),
+    mobile: form.value.mobile.replace(/\s/g, ''),
+    partySize: form.value.partySize,
+    accessNeeds: form.value.accessNeeds,
+    notes: form.value.notes.trim(),
   })
 }
 </script>
@@ -97,17 +107,6 @@ function handleSubmit() {
     <p class="ag-hint mb-3">
       {{ placesLeft }} places remaining. Fields marked with an asterisk are required.
     </p>
-
-    <div aria-live="assertive">
-      <div v-if="tried && errorList.length > 0" class="ag-alert" role="alert">
-        <p class="ag-strong mb-2">There are {{ errorList.length }} problems with this form:</p>
-        <ul class="mb-0 ps-3">
-          <li v-for="item in errorList" :key="item.name">
-            <a :href="'#reg-' + item.name">{{ item.message }}</a>
-          </li>
-        </ul>
-      </div>
-    </div>
 
     <div class="ag-formgrid">
       <div class="ag-field">
@@ -120,9 +119,7 @@ function handleSubmit() {
           :class="{ 'is-invalid': errors.fullName }"
           autocomplete="name"
           aria-describedby="hint-fullName"
-          :aria-invalid="errors.fullName !== ''"
-          @blur="validate('fullName')"
-          @input="recheck('fullName')"
+          @blur="validateFullName"
         />
         <span id="hint-fullName" class="ag-hint">As it should appear on the attendance sheet.</span>
         <p v-if="errors.fullName" class="ag-error mb-0">
@@ -140,9 +137,7 @@ function handleSubmit() {
           :class="{ 'is-invalid': errors.email }"
           autocomplete="email"
           aria-describedby="hint-email"
-          :aria-invalid="errors.email !== ''"
-          @blur="validate('email')"
-          @input="recheck('email')"
+          @blur="validateEmail"
         />
         <span id="hint-email" class="ag-hint">Your site briefing is sent here.</span>
         <p v-if="errors.email" class="ag-error mb-0">
@@ -161,9 +156,7 @@ function handleSubmit() {
           autocomplete="tel"
           placeholder="0412 345 678"
           aria-describedby="hint-mobile"
-          :aria-invalid="errors.mobile !== ''"
-          @blur="validate('mobile')"
-          @input="recheck('mobile')"
+          @blur="validateMobile"
         />
         <span id="hint-mobile" class="ag-hint">Only used if the event is cancelled for weather.</span>
         <p v-if="errors.mobile" class="ag-error mb-0">
@@ -182,9 +175,7 @@ function handleSubmit() {
           min="1"
           :max="maxPeople"
           aria-describedby="hint-partySize"
-          :aria-invalid="errors.partySize !== ''"
-          @blur="validate('partySize')"
-          @input="recheck('partySize')"
+          @blur="validatePartySize"
         />
         <span id="hint-partySize" class="ag-hint">Between 1 and {{ maxPeople }}.</span>
         <p v-if="errors.partySize" class="ag-error mb-0">
@@ -202,9 +193,7 @@ function handleSubmit() {
           class="ag-control"
           :class="{ 'is-invalid': errors.accessNeeds }"
           aria-describedby="hint-accessNeeds"
-          :aria-invalid="errors.accessNeeds !== ''"
-          @blur="validate('accessNeeds')"
-          @change="recheck('accessNeeds')"
+          @change="validateAccessNeeds"
         >
           <option value="" disabled>Please choose an option</option>
           <option value="none">None</option>
@@ -230,9 +219,7 @@ function handleSubmit() {
           :class="{ 'is-invalid': errors.notes }"
           rows="3"
           aria-describedby="hint-notes"
-          :aria-invalid="errors.notes !== ''"
-          @blur="validate('notes')"
-          @input="recheck('notes')"
+          @blur="validateNotes"
         ></textarea>
         <span id="hint-notes" class="ag-hint">{{ notesLeft }} characters remaining.</span>
         <p v-if="errors.notes" class="ag-error mb-0">
@@ -242,13 +229,7 @@ function handleSubmit() {
     </div>
 
     <div class="ag-checkline">
-      <input
-        id="reg-consent"
-        v-model="form.consent"
-        type="checkbox"
-        :aria-invalid="errors.consent !== ''"
-        @change="validate('consent')"
-      />
+      <input id="reg-consent" v-model="form.consent" type="checkbox" @change="validateConsent" />
       <label for="reg-consent">
         I have read the site safety briefing and confirm the details above are correct.
         <span class="ag-req" aria-hidden="true">*</span>
@@ -266,4 +247,3 @@ function handleSubmit() {
     </div>
   </form>
 </template>
-
