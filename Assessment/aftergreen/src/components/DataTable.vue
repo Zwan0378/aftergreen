@@ -67,6 +67,20 @@ function toggleSort(key) {
   }
 }
 
+// Download every filtered and sorted row, not just this page, as CSV
+function exportCsv() {
+  const quote = (value) => '"' + (value === null ? '' : String(value)).replaceAll('"', '""') + '"'
+  const lines = [props.columns.map((c) => quote(c.label)).join(',')]
+  for (const row of sorted.value) {
+    lines.push(props.columns.map((c) => quote(row[c.key])).join(','))
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }))
+  link.download = props.caption.toLowerCase().replaceAll(' ', '-') + '.csv'
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+
 function sortIcon(key) {
   if (sortKey.value !== key) return '↕'
   return sortAscending.value ? '↑' : '↓'
@@ -79,22 +93,25 @@ function sortState(key) {
 </script>
 
 <template>
-  <form class="ag-tablesearch" role="search" @submit.prevent>
-    <select v-model="searchKey" class="ag-control" aria-label="Column to search" @change="page = 1">
-      <option value="">All columns</option>
-      <option v-for="column in columns" :key="column.key" :value="column.key">
-        {{ column.label }}
-      </option>
-    </select>
-    <input
-      v-model="searchText"
-      type="search"
-      class="ag-control"
-      placeholder="Search"
-      aria-label="Search text"
-      @input="page = 1"
-    />
-  </form>
+  <div class="ag-tabletools">
+    <form class="ag-tablesearch" role="search" @submit.prevent>
+      <select v-model="searchKey" class="ag-control" aria-label="Column to search" @change="page = 1">
+        <option value="">All columns</option>
+        <option v-for="column in columns" :key="column.key" :value="column.key">
+          {{ column.label }}
+        </option>
+      </select>
+      <input
+        v-model="searchText"
+        type="search"
+        class="ag-control"
+        placeholder="Search"
+        aria-label="Search text"
+        @input="page = 1"
+      />
+    </form>
+    <button type="button" class="ag-btn ag-btn--ghost" @click="exportCsv">Export CSV</button>
+  </div>
 
   <div class="ag-tablewrap ag-tablewrap--scroll">
     <table class="ag-table">

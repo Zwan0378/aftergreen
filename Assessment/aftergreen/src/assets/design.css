@@ -664,11 +664,20 @@ h4 {
   border-bottom: 0;
 }
 
+.ag-tabletools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
 .ag-tablesearch {
   display: flex;
+  flex: 1 1 auto;
   gap: 0.5rem;
   max-width: 30rem;
-  margin-bottom: 1rem;
 }
 
 .ag-tablesearch select {
