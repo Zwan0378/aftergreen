@@ -8,5 +8,5 @@ Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://
 
 | Role | Email | Password |
 | --- | --- | --- |
-| coordinator | admin@email.com | Admin12345 |
-| volunteer | Zifan@email.com | Zifan12345 |
+| coordinator | zwan0378@student.monash.edu | Admin123456 |
+| volunteer | zifan9017@outlook.com | Zifan123456 |

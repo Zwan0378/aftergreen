@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import StarRating from './StarRating.vue'
 import { currentUser } from '../storage/users'
 import { addBooking, isBooked, placesTakenFor, removeBooking } from '../storage/bookings'
 import { rateEvent, ratingOf, summaryFor } from '../storage/ratings'
+import { sendBookingEmail } from '../email'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -34,8 +35,16 @@ const myRating = computed(() => {
   return ratingOf(props.event.id, currentUser.value.uid)
 })
 
-function register() {
-  addBooking(props.event, currentUser.value)
+const emailNote = ref('')
+
+async function register() {
+  await addBooking(props.event, currentUser.value)
+  try {
+    await sendBookingEmail(props.event, currentUser.value, when.value)
+    emailNote.value = 'Confirmation email sent to ' + currentUser.value.email + '.'
+  } catch {
+    emailNote.value = 'Registered, but the confirmation email could not be sent.'
+  }
 }
 
 function cancel() {
@@ -86,6 +95,7 @@ function rate(score) {
           Register
         </button>
       </div>
+      <p v-if="emailNote" class="ag-hint mt-2 mb-0" role="status">{{ emailNote }}</p>
     </div>
   </article>
 </template>
