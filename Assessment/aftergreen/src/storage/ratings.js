@@ -1,33 +1,33 @@
 import { ref } from 'vue'
+import { collection, doc, onSnapshot, setDoc } from 'firebase/firestore'
+import { db } from '../firebase'
 
-const savedRatings = localStorage.getItem('aftergreen.ratings')
-const ratings = ref(savedRatings ? JSON.parse(savedRatings) : [])
+const ratings = ref([])
+export const ratingsError = ref('')
 
-function saveRatings() {
-  localStorage.setItem('aftergreen.ratings', JSON.stringify(ratings.value))
-}
-
-function findRating(eventId, email) {
-  for (const r of ratings.value) {
-    if (r.eventId === eventId && r.userEmail === email) return r
-  }
-  return null
-}
+// Live copy of the Firestore ratings collection
+onSnapshot(
+  collection(db, 'ratings'),
+  (snapshot) => {
+    ratings.value = snapshot.docs.map((d) => d.data())
+  },
+  () => {
+    ratingsError.value = 'Could not load ratings from the database.'
+  },
+)
 
 // One rating per user per event; rating again replaces the old score
-export function rateEvent(eventId, email, score) {
-  const existing = findRating(eventId, email)
-  if (existing !== null) {
-    existing.score = score
-  } else {
-    ratings.value.push({ eventId: eventId, userEmail: email, score: score })
-  }
-  saveRatings()
+export function rateEvent(eventId, uid, score) {
+  return setDoc(doc(db, 'ratings', eventId + '_' + uid), {
+    eventId: eventId,
+    uid: uid,
+    score: score,
+  })
 }
 
-export function ratingOf(eventId, email) {
-  const found = findRating(eventId, email)
-  if (found === null) return null
+export function ratingOf(eventId, uid) {
+  const found = ratings.value.find((r) => r.eventId === eventId && r.uid === uid)
+  if (found === undefined) return null
   return found.score
 }
 

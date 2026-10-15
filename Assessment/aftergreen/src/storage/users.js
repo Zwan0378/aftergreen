@@ -8,7 +8,7 @@ import {
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { auth, db } from '../firebase'
 
-// Profile from Firestore users/{uid}: fullName, email, role
+// Firebase uid plus the Firestore profile: fullName, email, role
 export const currentUser = ref(null)
 
 // Resolves once Firebase has restored any saved session
@@ -19,7 +19,7 @@ export const authReady = new Promise((resolve) => {
     } else {
       const snapshot = await getDoc(doc(db, 'users', user.uid))
       // Right after register the profile may not be written yet
-      if (snapshot.exists()) currentUser.value = snapshot.data()
+      if (snapshot.exists()) currentUser.value = { uid: user.uid, ...snapshot.data() }
     }
     resolve()
   })
@@ -34,7 +34,7 @@ export async function register(details) {
       role: 'volunteer',
     }
     await setDoc(doc(db, 'users', credential.user.uid), profile)
-    currentUser.value = profile
+    currentUser.value = { uid: credential.user.uid, ...profile }
     return ''
   } catch (error) {
     if (error.code === 'auth/email-already-in-use') return 'An account with this email address already exists.'
@@ -47,7 +47,7 @@ export async function login(email, password) {
   try {
     const credential = await signInWithEmailAndPassword(auth, email.trim(), password)
     const snapshot = await getDoc(doc(db, 'users', credential.user.uid))
-    currentUser.value = snapshot.data()
+    currentUser.value = { uid: credential.user.uid, ...snapshot.data() }
     return ''
   } catch (error) {
     if (error.code === 'auth/invalid-credential') return 'Email or password is incorrect.'

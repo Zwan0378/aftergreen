@@ -394,6 +394,23 @@ h4 {
   border-color: var(--ink);
 }
 
+.ag-btn--danger {
+  color: var(--alert);
+  border-color: var(--alert);
+}
+
+.ag-btn--danger:hover {
+  background: var(--alert-dim);
+  color: var(--alert);
+  border-color: var(--alert);
+}
+
+.ag-btn--sm {
+  font-size: 0.8125rem;
+  padding: 0.3rem 0.95rem;
+  min-height: 32px;
+}
+
 .ag-btn:disabled {
   background: var(--c-track);
   border-color: var(--rule);
@@ -634,9 +651,13 @@ h4 {
 }
 
 .ag-table td {
-  padding: 0.8rem 1rem;
+  padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--rule-soft);
-  vertical-align: baseline;
+  vertical-align: middle;
+}
+
+.ag-table td.ag-td-action {
+  padding-block: 0;
 }
 
 .ag-table tbody tr:last-child td {
@@ -797,8 +818,4 @@ h4 {
 
 .ag-tablewrap--scroll {
   overflow-x: auto;
-}
-
-.ag-tablewrap--scroll .ag-table td {
-  vertical-align: top;
 }

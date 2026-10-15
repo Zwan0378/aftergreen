@@ -113,14 +113,16 @@ function sortState(key) {
               <span aria-hidden="true">{{ sortIcon(column.key) }}</span>
             </button>
           </th>
+          <th v-if="$slots.actions" scope="col"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="(row, index) in paged" :key="index">
           <td v-for="column in columns" :key="column.key">{{ cellText(row[column.key]) }}</td>
+          <td v-if="$slots.actions" class="ag-td-action"><slot name="actions" :row="row" /></td>
         </tr>
         <tr v-if="paged.length === 0">
-          <td :colspan="columns.length" class="ag-hint">No matching records.</td>
+          <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="ag-hint">No matching records.</td>
         </tr>
       </tbody>
     </table>

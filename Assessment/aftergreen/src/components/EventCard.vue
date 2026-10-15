@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import StarRating from './StarRating.vue'
 import { currentUser } from '../storage/users'
-import { addBooking, isBooked, placesTakenFor } from '../storage/bookings'
+import { addBooking, isBooked, placesTakenFor, removeBooking } from '../storage/bookings'
 import { rateEvent, ratingOf, summaryFor } from '../storage/ratings'
 
 const props = defineProps({
@@ -24,22 +24,26 @@ const when = computed(() => {
 
 const booked = computed(() => {
   if (currentUser.value === null) return false
-  return isBooked(props.event.id, currentUser.value.email)
+  return isBooked(props.event.id, currentUser.value.uid)
 })
 
 const rating = computed(() => summaryFor(props.event.id))
 
 const myRating = computed(() => {
   if (currentUser.value === null) return null
-  return ratingOf(props.event.id, currentUser.value.email)
+  return ratingOf(props.event.id, currentUser.value.uid)
 })
 
 function register() {
   addBooking(props.event, currentUser.value)
 }
 
+function cancel() {
+  removeBooking(props.event.id, currentUser.value.uid)
+}
+
 function rate(score) {
-  rateEvent(props.event.id, currentUser.value.email, score)
+  rateEvent(props.event.id, currentUser.value.uid, score)
 }
 </script>
 
@@ -72,7 +76,12 @@ function rate(score) {
         <RouterLink v-if="!currentUser" class="ag-btn ag-btn--ghost" :to="{ name: 'login' }">
           Log in to register and rate
         </RouterLink>
-        <span v-else-if="booked" class="ag-tag ag-tag--ok">You are registered</span>
+        <template v-else-if="booked">
+          <span class="ag-tag ag-tag--ok">You are registered</span>
+          <button type="button" class="ag-btn ag-btn--ghost ag-btn--danger" @click="cancel">
+            Cancel registration
+          </button>
+        </template>
         <button v-else type="button" class="ag-btn" :disabled="placesLeft === 0" @click="register">
           Register
         </button>
