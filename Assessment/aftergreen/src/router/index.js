@@ -7,7 +7,7 @@ import RegisterView from '../pages/RegisterView.vue'
 import CoordinatorView from '../pages/CoordinatorView.vue'
 import AccessDeniedView from '../pages/AccessDeniedView.vue'
 import NotFoundView from '../pages/NotFoundView.vue'
-import { currentUser } from '../storage/users'
+import { authReady, currentUser } from '../storage/users'
 
 const routes = [
   {
@@ -66,16 +66,18 @@ const router = createRouter({
 })
 
 // Pages with a role need a login and that exact role
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   if (!to.meta.role) return
 
+  // Wait for Firebase to restore the session after a page refresh
+  await authReady
   const user = currentUser.value
   if (user === null) return { name: 'login' }
   if (user.role !== to.meta.role) return { name: 'access-denied' }
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title + ' — AfterGreen'
+  document.title = to.meta.title + ' | AfterGreen'
 })
 
 export default router

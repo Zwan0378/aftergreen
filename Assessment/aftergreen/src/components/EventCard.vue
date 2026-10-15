@@ -1,35 +1,30 @@
 <script setup>
 import { computed } from 'vue'
-import RegistrationForm from './RegistrationForm.vue'
 import StarRating from './StarRating.vue'
 import { currentUser } from '../storage/users'
+import { addBooking, isBooked, placesTakenFor } from '../storage/bookings'
 import { rateEvent, ratingOf, summaryFor } from '../storage/ratings'
 
 const props = defineProps({
   event: { type: Object, required: true },
-  placesLeft: { type: Number, required: true },
-  isBooked: { type: Boolean, default: false },
-  isOpen: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['toggle', 'registered'])
-
-const taken = computed(() => props.event.capacity - props.placesLeft)
-const isFull = computed(() => props.placesLeft === 0)
+const placesLeft = computed(() => {
+  return props.event.capacity - props.event.registered - placesTakenFor(props.event.id)
+})
 
 const when = computed(() => {
-  const date = new Date(props.event.date + 'T00:00:00')
-  return {
-    day: date.getDate(),
-    month: date.toLocaleDateString('en-AU', { month: 'short' }),
-    weekday: date.toLocaleDateString('en-AU', { weekday: 'long' }),
-  }
+  const date = new Date(props.event.date + 'T00:00:00').toLocaleDateString('en-AU', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  return date + ', ' + props.event.startTime + ' - ' + props.event.endTime
 })
 
-const buttonLabel = computed(() => {
-  if (isFull.value) return 'Registration closed'
-  if (props.isOpen) return 'Close form'
-  return 'Register'
+const booked = computed(() => {
+  if (currentUser.value === null) return false
+  return isBooked(props.event.id, currentUser.value.email)
 })
 
 const rating = computed(() => summaryFor(props.event.id))
@@ -39,56 +34,25 @@ const myRating = computed(() => {
   return ratingOf(props.event.id, currentUser.value.email)
 })
 
+function register() {
+  addBooking(props.event, currentUser.value)
+}
+
 function rate(score) {
   rateEvent(props.event.id, currentUser.value.email, score)
 }
 </script>
 
 <template>
-  <article class="ag-card" :class="{ 'is-open': isOpen }">
-    <div class="ag-event-head">
-      <div class="ag-datechip">
-        <span class="ag-label">{{ when.month }}</span>
-        <span class="ag-datechip-day">{{ when.day }}</span>
-      </div>
-
-      <div>
-        <h3 class="ag-h3 mb-1">{{ event.title }}</h3>
-        <p class="ag-event-when mb-0">
-          <span>
-            {{ when.weekday }}
-            <span class="ag-mono">{{ event.startTime }}–{{ event.endTime }}</span>
-          </span>
-          <span>{{ event.precinct }}</span>
-        </p>
-      </div>
-    </div>
-
-    <p v-if="isBooked" class="mb-3"><span class="ag-tag ag-tag--ok">You are registered</span></p>
-
-    <p class="ag-event-getting-there mb-3">{{ event.publicTransport }}</p>
+  <article class="ag-card">
+    <h2 class="ag-h3 mb-1">{{ event.title }}</h2>
+    <p class="ag-hint mb-2">{{ when }} &middot; {{ event.precinct }}</p>
+    <p class="ag-strong mb-0">
+      <span v-if="placesLeft > 0">{{ placesLeft }} {{ placesLeft === 1 ? 'place' : 'places' }} left</span>
+      <span v-else class="ag-danger">Full</span>
+    </p>
 
     <div class="ag-card-foot">
-      <div class="ag-meter-head">
-        <span>{{ taken }} of {{ event.capacity }} places taken</span>
-        <span :class="{ 'ag-danger': isFull }">
-          {{ isFull ? 'Full' : placesLeft + ' left' }}
-        </span>
-      </div>
-      <div
-        class="ag-meter"
-        role="progressbar"
-        :aria-label="'Places filled for ' + event.title"
-        :aria-valuenow="taken"
-        aria-valuemin="0"
-        :aria-valuemax="event.capacity"
-      >
-        <span :style="{
-          width: (taken / event.capacity) * 100 + '%',
-          background: isFull ? 'var(--alert)' : 'var(--c-b)',
-        }"></span>
-      </div>
-
       <div class="ag-rating-row">
         <p class="ag-hint mb-0" aria-live="polite">
           <template v-if="rating.count > 0">
@@ -102,46 +66,17 @@ function rate(score) {
           <StarRating :model-value="myRating" @update:model-value="rate" />
           <span class="ag-hint">{{ myRating ? 'Your rating: ' + myRating : 'Rate this event' }}</span>
         </div>
-        <RouterLink v-else class="ag-hint" :to="{ name: 'login' }">
-          Log in to rate
-        </RouterLink>
       </div>
 
       <div class="ag-card-actions">
-        <RouterLink
-          v-if="!currentUser && !isFull"
-          class="ag-btn ag-btn--ghost"
-          :to="{ name: 'login' }"
-        >
-          Log in to register
+        <RouterLink v-if="!currentUser" class="ag-btn ag-btn--ghost" :to="{ name: 'login' }">
+          Log in to register and rate
         </RouterLink>
-        <button
-          v-else
-          type="button"
-          class="ag-btn"
-          :class="{ 'ag-btn--ghost': isOpen }"
-          :disabled="isFull"
-          :aria-expanded="isFull ? undefined : isOpen"
-          @click="emit('toggle', event.id)"
-        >
-          {{ buttonLabel }}
+        <span v-else-if="booked" class="ag-tag ag-tag--ok">You are registered</span>
+        <button v-else type="button" class="ag-btn" :disabled="placesLeft === 0" @click="register">
+          Register
         </button>
-
-        <p v-if="isFull" class="ag-hint mb-0">
-          Registration closes automatically at the limit, so no more volunteers arrive than
-          the site can equip.
-        </p>
       </div>
-    </div>
-
-    <div v-if="isOpen" class="ag-regpanel">
-      <RegistrationForm
-        :event="event"
-        :places-left="placesLeft"
-        @registered="(details) => emit('registered', details)"
-        @cancel="emit('toggle', event.id)"
-      />
     </div>
   </article>
 </template>
-
