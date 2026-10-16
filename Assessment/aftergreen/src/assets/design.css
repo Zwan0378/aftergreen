@@ -731,6 +731,13 @@ h4 {
   gap: 1rem;
 }
 
+.ag-map {
+  height: 380px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  z-index: 0;
+}
+
 @media (min-width: 1200px) {
   .ag-eventlist {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -740,6 +747,7 @@ h4 {
 .ag-eventlist > .ag-card {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: 6rem;
 }
 
 .ag-card-foot {

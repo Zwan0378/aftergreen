@@ -57,7 +57,7 @@ function rate(score) {
 </script>
 
 <template>
-  <article class="ag-card">
+  <article :id="event.id" class="ag-card">
     <h2 class="ag-h3 mb-1">{{ event.title }}</h2>
     <p class="ag-hint mb-2">{{ when }} &middot; {{ event.precinct }}</p>
     <p class="ag-strong mb-0">

@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import EventCard from '../components/EventCard.vue'
+import EventMap from '../components/EventMap.vue'
 import { bookingsError } from '../storage/bookings'
 import { ratingsError } from '../storage/ratings'
 
@@ -22,8 +23,11 @@ onMounted(async () => {
     </div>
 
     <p v-if="isLoading" class="ag-hint" role="status">Loading planting events...</p>
-    <div v-else class="ag-eventlist">
-      <EventCard v-for="event in events" :key="event.id" :event="event" />
-    </div>
+    <template v-else>
+      <EventMap :events="events" />
+      <div class="ag-eventlist">
+        <EventCard v-for="event in events" :key="event.id" :event="event" />
+      </div>
+    </template>
   </div>
 </template>
