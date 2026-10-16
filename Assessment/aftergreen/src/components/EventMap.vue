@@ -15,7 +15,8 @@ const props = defineProps({
 // Free OSRM service that finds driving routes on OpenStreetMap roads
 const ROUTE_URL = 'https://router.project-osrm.org/route/v1/driving/'
 
-const startText = ref('')
+// Remember the last start address on this device
+const startText = ref(localStorage.getItem('aftergreen.start') || '')
 const eventId = ref('')
 const trip = ref('')
 const mapError = ref('')
@@ -61,6 +62,7 @@ async function getDirections() {
       mapError.value = 'No place found. Try a suburb name such as Carlton.'
       return
     }
+    localStorage.setItem('aftergreen.start', startText.value)
 
     const url = `${ROUTE_URL}${start[0]},${start[1]};${event.lng},${event.lat}?overview=full&geometries=geojson`
     const routeResponse = await fetch(url)

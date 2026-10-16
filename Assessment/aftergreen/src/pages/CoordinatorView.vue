@@ -26,7 +26,14 @@ onMounted(async () => {
   }
 })
 
-const newEvent = ref({ title: '', location: '', date: '', startTime: '', endTime: '', capacity: 20 })
+const emptyEvent = { title: '', location: '', date: '', startTime: '', endTime: '', capacity: 20 }
+
+// An unfinished form is kept on this device, so a refresh does not lose it
+const newEvent = ref(JSON.parse(localStorage.getItem('aftergreen.draft')) || { ...emptyEvent })
+
+function saveDraft() {
+  localStorage.setItem('aftergreen.draft', JSON.stringify(newEvent.value))
+}
 const createdNote = ref('')
 const createError = ref('')
 
@@ -66,10 +73,19 @@ async function createEvent() {
     const [day, month, year] = newEvent.value.date.split('/')
     await addEvent({ ...newEvent.value, date: `${year}-${month}-${day}`, lng: place[0], lat: place[1] })
     createdNote.value = 'Event created: ' + newEvent.value.title
-    newEvent.value = { title: '', location: '', date: '', startTime: '', endTime: '', capacity: 20 }
+    newEvent.value = { ...emptyEvent }
+    localStorage.removeItem('aftergreen.draft')
   } catch {
     createError.value = 'Could not create the event. Please try again.'
   }
+}
+
+// Empty the form and forget the saved draft
+function clearForm() {
+  newEvent.value = { ...emptyEvent }
+  localStorage.removeItem('aftergreen.draft')
+  createdNote.value = ''
+  createError.value = ''
 }
 
 function remove(row) {
@@ -109,7 +125,7 @@ function remove(row) {
 
     <section class="ag-card mb-4">
       <h2 class="ag-h3 mb-3">Create a planting event</h2>
-      <form class="row g-3" @submit.prevent="createEvent">
+      <form class="row g-3" @submit.prevent="createEvent" @input="saveDraft">
         <div class="col-md-6 ag-field">
           <label for="new-title">Title</label>
           <input id="new-title" v-model="newEvent.title" type="text" class="ag-control" required />
@@ -152,8 +168,9 @@ function remove(row) {
           <label for="new-capacity">Places</label>
           <input id="new-capacity" v-model.number="newEvent.capacity" type="number" min="1" class="ag-control" required />
         </div>
-        <div class="col-12">
+        <div class="col-12 d-flex justify-content-between">
           <button type="submit" class="ag-btn">Create event</button>
+          <button type="button" class="ag-btn ag-btn--ghost" @click="clearForm">Clear form</button>
         </div>
       </form>
       <p v-if="createdNote" class="ag-hint mt-3 mb-0" role="status">{{ createdNote }}</p>
