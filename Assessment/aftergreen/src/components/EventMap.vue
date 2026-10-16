@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { MapLibreMap, Marker, Popup, LngLatBounds, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { findPlace } from '../geocode'
 
 // Vite needs to be told where the map worker file is
 setWorkerUrl(workerUrl)
@@ -11,9 +12,7 @@ const props = defineProps({
   events: { type: Array, required: true },
 })
 
-// Free OpenStreetMap services: Nominatim finds places, OSRM finds routes
-const SEARCH_URL =
-  'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&viewbox=144.5,-38.2,145.5,-37.5&q='
+// Free OSRM service that finds driving routes on OpenStreetMap roads
 const ROUTE_URL = 'https://router.project-osrm.org/route/v1/driving/'
 
 const startText = ref('')
@@ -57,13 +56,11 @@ async function getDirections() {
   const event = props.events.find((e) => e.id === eventId.value)
 
   try {
-    const placeResponse = await fetch(SEARCH_URL + encodeURIComponent(startText.value))
-    const places = await placeResponse.json()
-    if (places.length === 0) {
+    const start = await findPlace(startText.value)
+    if (start === null) {
       mapError.value = 'No place found. Try a suburb name such as Carlton.'
       return
     }
-    const start = [Number(places[0].lon), Number(places[0].lat)]
 
     const url = `${ROUTE_URL}${start[0]},${start[1]};${event.lng},${event.lat}?overview=full&geometries=geojson`
     const routeResponse = await fetch(url)

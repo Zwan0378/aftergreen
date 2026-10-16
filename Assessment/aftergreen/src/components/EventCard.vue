@@ -11,7 +11,7 @@ const props = defineProps({
 })
 
 const placesLeft = computed(() => {
-  return props.event.capacity - props.event.registered - placesTakenFor(props.event.id)
+  return props.event.capacity - placesTakenFor(props.event.id)
 })
 
 const when = computed(() => {
@@ -59,7 +59,7 @@ function rate(score) {
 <template>
   <article :id="event.id" class="ag-card">
     <h2 class="ag-h3 mb-1">{{ event.title }}</h2>
-    <p class="ag-hint mb-2">{{ when }} &middot; {{ event.precinct }}</p>
+    <p class="ag-hint mb-2">{{ when }} &middot; {{ event.location }}</p>
     <p class="ag-strong mb-0">
       <span v-if="placesLeft > 0">{{ placesLeft }} {{ placesLeft === 1 ? 'place' : 'places' }} left</span>
       <span v-else class="ag-danger">Full</span>

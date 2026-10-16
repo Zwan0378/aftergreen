@@ -14,7 +14,7 @@ function calendarFile(event) {
     'DTSTART:' + day + 'T' + event.startTime.replace(':', '') + '00',
     'DTEND:' + day + 'T' + event.endTime.replace(':', '') + '00',
     'SUMMARY:' + event.title,
-    'LOCATION:' + event.precinct + ', Melbourne',
+    'LOCATION:' + event.location,
     'END:VEVENT',
     'END:VCALENDAR',
   ]
@@ -30,7 +30,7 @@ export function sendBookingEmail(event, user, when) {
       to_name: user.fullName,
       event_title: event.title,
       event_when: when,
-      event_place: event.precinct,
+      event_place: event.location,
       calendar: calendarFile(event),
     },
     { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY },
