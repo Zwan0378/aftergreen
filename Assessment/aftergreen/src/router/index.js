@@ -72,7 +72,8 @@ router.beforeEach(async (to) => {
   // Wait for Firebase to restore the session after a page refresh
   await authReady
   const user = currentUser.value
-  if (user === null) return { name: 'login' }
+  // Remember the page so login can come back to it
+  if (user === null) return { name: 'login', query: { redirect: to.fullPath } }
   if (user.role !== to.meta.role) return { name: 'access-denied' }
 })
 

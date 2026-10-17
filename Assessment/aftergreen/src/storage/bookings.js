@@ -21,13 +21,12 @@ function bookingRef(eventId, uid) {
   return doc(db, 'bookings', eventId + '_' + uid)
 }
 
+// Only ids are saved, so anyone can count places without seeing personal details
 export function addBooking(event, user) {
   return setDoc(bookingRef(event.id, user.uid), {
     eventId: event.id,
     eventTitle: event.title,
     uid: user.uid,
-    fullName: user.fullName,
-    email: user.email,
   })
 }
 

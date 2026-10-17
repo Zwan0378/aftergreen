@@ -47,90 +47,98 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="container-xxl ag-section">
+  <div class="container-xxl py-5">
     <div class="row justify-content-center">
       <div class="col-12 col-md-8 col-lg-6 col-xxl-5">
-        <p class="ag-label mb-2">New volunteer</p>
-        <h1 class="ag-h1 mb-4">Create an account</h1>
+        <p class="fs-6 text-muted text-uppercase mb-2">New volunteer</p>
+        <h1 class="mb-4">Create an account</h1>
 
-        <form class="ag-card" novalidate @submit.prevent="handleSubmit">
-          <p class="ag-hint mb-3">Fields marked with an asterisk are required.</p>
+        <form class="card p-3" novalidate @submit.prevent="handleSubmit">
+          <p class="text-muted small mb-3">Fields marked with an asterisk are required.</p>
 
-          <div v-if="registerError" class="ag-alert mb-3" role="alert">
-            <p class="ag-strong mb-0">{{ registerError }}</p>
+          <div v-if="registerError" class="alert alert-danger mb-3" role="alert">
+            <p class="fw-semibold mb-0">{{ registerError }}</p>
           </div>
 
-          <div class="ag-formgrid">
-            <div class="ag-field ag-formgrid-full">
-              <label for="reg-fullName">Full name <span class="ag-req" aria-hidden="true">*</span></label>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="reg-fullName">Full name <span class="text-danger" aria-hidden="true">*</span></label>
               <input
                 id="reg-fullName"
                 v-model="form.fullName"
                 type="text"
-                class="ag-control"
+                class="form-control"
                 :class="{ 'is-invalid': errors.fullName }"
+                :aria-invalid="errors.fullName !== ''"
+                :aria-describedby="errors.fullName ? 'reg-fullName-error' : null"
                 autocomplete="name"
                 @blur="validateFullName"
               />
-              <p v-if="errors.fullName" class="ag-error mb-0">
+              <p v-if="errors.fullName" id="reg-fullName-error" class="text-danger small mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.fullName }}</span>
               </p>
             </div>
 
-            <div class="ag-field ag-formgrid-full">
-              <label for="reg-email">Email address <span class="ag-req" aria-hidden="true">*</span></label>
+            <div class="col-12">
+              <label class="form-label" for="reg-email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
               <input
                 id="reg-email"
                 v-model="form.email"
                 type="email"
-                class="ag-control"
+                class="form-control"
                 :class="{ 'is-invalid': errors.email }"
+                :aria-invalid="errors.email !== ''"
+                :aria-describedby="errors.email ? 'reg-email-error' : null"
                 autocomplete="email"
                 @blur="validateEmail"
               />
-              <span class="ag-hint">You log in with this address.</span>
-              <p v-if="errors.email" class="ag-error mb-0">
+              <span class="text-muted small">You log in with this address.</span>
+              <p v-if="errors.email" id="reg-email-error" class="text-danger small mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
               </p>
             </div>
 
-            <div class="ag-field">
-              <label for="reg-password">Password <span class="ag-req" aria-hidden="true">*</span></label>
+            <div class="col-md-6">
+              <label class="form-label" for="reg-password">Password <span class="text-danger" aria-hidden="true">*</span></label>
               <input
                 id="reg-password"
                 v-model="form.password"
                 type="password"
-                class="ag-control"
+                class="form-control"
                 :class="{ 'is-invalid': errors.password }"
+                :aria-invalid="errors.password !== ''"
+                :aria-describedby="errors.password ? 'reg-password-error' : null"
                 autocomplete="new-password"
                 @blur="validatePassword"
               />
-              <span class="ag-hint">At least 8 characters with a letter and a number.</span>
-              <p v-if="errors.password" class="ag-error mb-0">
+              <span class="text-muted small">At least 8 characters with a letter and a number.</span>
+              <p v-if="errors.password" id="reg-password-error" class="text-danger small mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>
               </p>
             </div>
 
-            <div class="ag-field">
-              <label for="reg-confirm">Confirm password <span class="ag-req" aria-hidden="true">*</span></label>
+            <div class="col-md-6">
+              <label class="form-label" for="reg-confirm">Confirm password <span class="text-danger" aria-hidden="true">*</span></label>
               <input
                 id="reg-confirm"
                 v-model="form.confirm"
                 type="password"
-                class="ag-control"
+                class="form-control"
                 :class="{ 'is-invalid': errors.confirm }"
+                :aria-invalid="errors.confirm !== ''"
+                :aria-describedby="errors.confirm ? 'reg-confirm-error' : null"
                 autocomplete="new-password"
                 @blur="validateConfirm"
               />
-              <p v-if="errors.confirm" class="ag-error mb-0">
+              <p v-if="errors.confirm" id="reg-confirm-error" class="text-danger small mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.confirm }}</span>
               </p>
             </div>
           </div>
 
-          <div class="ag-stack-sm d-flex flex-column flex-sm-row gap-2 mt-4">
-            <button type="submit" class="ag-btn">Create account</button>
-            <RouterLink class="ag-btn ag-btn--ghost" :to="{ name: 'login' }">
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <button type="submit" class="btn btn-success">Create account</button>
+            <RouterLink class="btn btn-outline-success" :to="{ name: 'login' }">
               I already have an account
             </RouterLink>
           </div>

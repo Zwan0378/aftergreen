@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { jsPDF } from 'jspdf'
+import { autoTable } from 'jspdf-autotable'
 
 const props = defineProps({
   columns: { type: Array, required: true },
@@ -58,6 +60,11 @@ const totalPages = computed(() => Math.max(1, Math.ceil(sorted.value.length / 10
 
 const paged = computed(() => sorted.value.slice((page.value - 1) * 10, page.value * 10))
 
+// After rows are removed, step back if this page no longer exists
+watch(totalPages, () => {
+  if (page.value > totalPages.value) page.value = totalPages.value
+})
+
 function toggleSort(key) {
   if (sortKey.value === key) {
     sortAscending.value = !sortAscending.value
@@ -66,6 +73,9 @@ function toggleSort(key) {
     sortAscending.value = true
   }
 }
+
+// File name from the caption, e.g. "tree-records"
+const fileName = props.caption.toLowerCase().replaceAll(' ', '-')
 
 // Download every filtered and sorted row, not just this page, as CSV
 function exportCsv() {
@@ -76,9 +86,21 @@ function exportCsv() {
   }
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }))
-  link.download = props.caption.toLowerCase().replaceAll(' ', '-') + '.csv'
+  link.download = fileName + '.csv'
   link.click()
   URL.revokeObjectURL(link.href)
+}
+
+// The same rows as the CSV, drawn as a table in a PDF file
+function exportPdf() {
+  const pdf = new jsPDF()
+  pdf.text(props.caption, 14, 15)
+  autoTable(pdf, {
+    startY: 20,
+    head: [props.columns.map((c) => c.label)],
+    body: sorted.value.map((row) => props.columns.map((c) => cellText(row[c.key]))),
+  })
+  pdf.save(fileName + '.pdf')
 }
 
 function sortIcon(key) {
@@ -93,9 +115,9 @@ function sortState(key) {
 </script>
 
 <template>
-  <div class="ag-tabletools">
-    <form class="ag-tablesearch" role="search" @submit.prevent>
-      <select v-model="searchKey" class="ag-control" aria-label="Column to search" @change="page = 1">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <form class="d-flex gap-2" role="search" @submit.prevent>
+      <select v-model="searchKey" class="form-select w-auto" aria-label="Column to search" @change="page = 1">
         <option value="">All columns</option>
         <option v-for="column in columns" :key="column.key" :value="column.key">
           {{ column.label }}
@@ -104,17 +126,20 @@ function sortState(key) {
       <input
         v-model="searchText"
         type="search"
-        class="ag-control"
+        class="form-control"
         placeholder="Search"
         aria-label="Search text"
         @input="page = 1"
       />
     </form>
-    <button type="button" class="ag-btn ag-btn--ghost" @click="exportCsv">Export CSV</button>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-success" @click="exportCsv">Export CSV</button>
+      <button type="button" class="btn btn-outline-success" @click="exportPdf">Export PDF</button>
+    </div>
   </div>
 
-  <div class="ag-tablewrap ag-tablewrap--scroll">
-    <table class="ag-table">
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
       <caption class="visually-hidden">{{ caption }}</caption>
       <thead>
         <tr>
@@ -122,10 +147,9 @@ function sortState(key) {
             v-for="column in columns"
             :key="column.key"
             scope="col"
-            class="ag-th-sort"
             :aria-sort="sortState(column.key)"
           >
-            <button type="button" class="ag-sortbtn" @click="toggleSort(column.key)">
+            <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" @click="toggleSort(column.key)">
               {{ column.label }}
               <span aria-hidden="true">{{ sortIcon(column.key) }}</span>
             </button>
@@ -136,18 +160,18 @@ function sortState(key) {
       <tbody>
         <tr v-for="(row, index) in paged" :key="index">
           <td v-for="column in columns" :key="column.key">{{ cellText(row[column.key]) }}</td>
-          <td v-if="$slots.actions" class="ag-td-action"><slot name="actions" :row="row" /></td>
+          <td v-if="$slots.actions"><slot name="actions" :row="row" /></td>
         </tr>
         <tr v-if="paged.length === 0">
-          <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="ag-hint">No matching records.</td>
+          <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="text-muted small">No matching records.</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <nav class="ag-pagination" :aria-label="caption + ' pages'">
-    <button type="button" class="ag-page" :disabled="page === 1" @click="page--">Previous</button>
-    <span class="ag-page-status ag-mono">{{ page }} / {{ totalPages }}</span>
-    <button type="button" class="ag-page" :disabled="page === totalPages" @click="page++">Next</button>
+  <nav class="d-flex align-items-center gap-2 mt-3" :aria-label="caption + ' pages'">
+    <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="page === 1" @click="page--">Previous</button>
+    <span class="small">{{ page }} / {{ totalPages }}</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="page === totalPages" @click="page++">Next</button>
   </nav>
 </template>

@@ -15,13 +15,15 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="ag-chart">
-    <div v-for="row in rows" :key="row.name" class="ag-chart-row">
-      <span>{{ row.name }}</span>
-      <span class="ag-chart-bar">
-        <span :style="{ width: row.securePercent + '%', background: 'var(' + gradeColour(row.securePercent) + ')' }"></span>
-      </span>
-      <span class="ag-mono ag-chart-value">{{ row.securePercent.toFixed(1) }}%</span>
+  <div>
+    <div v-for="row in rows" :key="row.name" class="row align-items-center mb-2">
+      <span class="col-4 col-md-3">{{ row.name }}</span>
+      <div class="col">
+        <div class="progress" aria-hidden="true">
+          <div class="progress-bar" :class="gradeColour(row.securePercent)" :style="{ width: row.securePercent + '%' }"></div>
+        </div>
+      </div>
+      <span class="col-3 col-md-2 text-end">{{ row.securePercent.toFixed(1) }}%</span>
     </div>
   </div>
 </template>

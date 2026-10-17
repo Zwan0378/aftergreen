@@ -7,13 +7,13 @@ const emit = defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <div class="ag-stars">
+  <div class="d-flex">
     <button
       v-for="n in 5"
       :key="n"
       type="button"
-      class="ag-star"
-      :class="{ 'is-on': n <= modelValue }"
+      class="btn btn-link p-0 fs-4 text-decoration-none"
+      :class="n <= modelValue ? 'text-warning' : 'text-secondary'"
       :aria-label="n + (n === 1 ? ' star' : ' stars')"
       @click="emit('update:modelValue', n)"
     >

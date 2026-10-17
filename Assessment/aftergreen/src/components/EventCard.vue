@@ -4,7 +4,6 @@ import StarRating from './StarRating.vue'
 import { currentUser } from '../storage/users'
 import { addBooking, isBooked, placesTakenFor, removeBooking } from '../storage/bookings'
 import { rateEvent, ratingOf, summaryFor } from '../storage/ratings'
-import { sendBookingEmail } from '../email'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -35,20 +34,24 @@ const myRating = computed(() => {
   return ratingOf(props.event.id, currentUser.value.uid)
 })
 
-const emailNote = ref('')
+const actionError = ref('')
 
 async function register() {
-  await addBooking(props.event, currentUser.value)
+  actionError.value = ''
   try {
-    await sendBookingEmail(props.event, currentUser.value, when.value)
-    emailNote.value = 'Confirmation email sent to ' + currentUser.value.email + '.'
+    await addBooking(props.event, currentUser.value)
   } catch {
-    emailNote.value = 'Registered, but the confirmation email could not be sent.'
+    actionError.value = 'Could not register. Please try again.'
   }
 }
 
-function cancel() {
-  removeBooking(props.event.id, currentUser.value.uid)
+async function cancel() {
+  actionError.value = ''
+  try {
+    await removeBooking(props.event.id, currentUser.value.uid)
+  } catch {
+    actionError.value = 'Could not cancel the registration. Please try again.'
+  }
 }
 
 function rate(score) {
@@ -57,45 +60,45 @@ function rate(score) {
 </script>
 
 <template>
-  <article :id="event.id" class="ag-card">
-    <h2 class="ag-h3 mb-1">{{ event.title }}</h2>
-    <p class="ag-hint mb-2">{{ when }} &middot; {{ event.location }}</p>
-    <p class="ag-strong mb-0">
+  <article :id="event.id" class="card p-3">
+    <h2 class="h4 mb-1">{{ event.title }}</h2>
+    <p class="text-muted small mb-2">{{ when }} &middot; {{ event.location }}</p>
+    <p class="fw-semibold mb-0">
       <span v-if="placesLeft > 0">{{ placesLeft }} {{ placesLeft === 1 ? 'place' : 'places' }} left</span>
-      <span v-else class="ag-danger">Full</span>
+      <span v-else class="text-danger">Full</span>
     </p>
 
-    <div class="ag-card-foot">
-      <div class="ag-rating-row">
-        <p class="ag-hint mb-0" aria-live="polite">
+    <div class="mt-3 pt-3 border-top">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <p class="text-muted small mb-0" aria-live="polite">
           <template v-if="rating.count > 0">
-            <span class="ag-strong ag-rating-avg">{{ rating.average.toFixed(1) }}</span> out of 5
+            <span class="fw-semibold">{{ rating.average.toFixed(1) }}</span> out of 5
             &middot; {{ rating.count }} {{ rating.count === 1 ? 'rating' : 'ratings' }}
           </template>
           <template v-else>No ratings yet</template>
         </p>
 
-        <div v-if="currentUser" class="ag-rating-mine">
+        <div v-if="currentUser" class="d-flex align-items-center gap-2">
           <StarRating :model-value="myRating" @update:model-value="rate" />
-          <span class="ag-hint">{{ myRating ? 'Your rating: ' + myRating : 'Rate this event' }}</span>
+          <span class="text-muted small">{{ myRating ? 'Your rating: ' + myRating : 'Rate this event' }}</span>
         </div>
       </div>
 
-      <div class="ag-card-actions">
-        <RouterLink v-if="!currentUser" class="ag-btn ag-btn--ghost" :to="{ name: 'login' }">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <RouterLink v-if="!currentUser" class="btn btn-outline-success" :to="{ name: 'login' }">
           Log in to register and rate
         </RouterLink>
         <template v-else-if="booked">
-          <span class="ag-tag ag-tag--ok">You are registered</span>
-          <button type="button" class="ag-btn ag-btn--ghost ag-btn--danger" @click="cancel">
+          <span class="badge text-bg-success">You are registered</span>
+          <button type="button" class="btn btn-outline-danger" @click="cancel">
             Cancel registration
           </button>
         </template>
-        <button v-else type="button" class="ag-btn" :disabled="placesLeft === 0" @click="register">
+        <button v-else type="button" class="btn btn-success" :disabled="placesLeft === 0" @click="register">
           Register
         </button>
       </div>
-      <p v-if="emailNote" class="ag-hint mt-2 mb-0" role="status">{{ emailNote }}</p>
+      <p v-if="actionError" class="text-danger mt-2 mb-0" role="alert">{{ actionError }}</p>
     </div>
   </article>
 </template>

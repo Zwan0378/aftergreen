@@ -1,14 +1,16 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { checkEmail } from '../helpers/validators'
-import { login } from '../storage/users'
+import { login, resetPassword } from '../storage/users'
 
+const route = useRoute()
 const router = useRouter()
 
 const form = ref({ email: '', password: '' })
 const errors = ref({ email: '', password: '' })
 const loginError = ref('')
+const resetNote = ref('')
 
 function validateEmail() {
   errors.value.email = checkEmail(form.value.email)
@@ -24,6 +26,7 @@ function validatePassword() {
 
 async function handleSubmit() {
   loginError.value = ''
+  resetNote.value = ''
   validateEmail()
   validatePassword()
   if (errors.value.email !== '' || errors.value.password !== '') return
@@ -33,58 +36,78 @@ async function handleSubmit() {
     form.value.password = ''
     return
   }
-  router.push({ name: 'events' })
+  router.push(route.query.redirect || { name: 'events' })
+}
+
+async function forgotPassword() {
+  loginError.value = ''
+  resetNote.value = ''
+  validateEmail()
+  if (errors.value.email !== '') return
+
+  loginError.value = await resetPassword(form.value.email)
+  if (loginError.value === '') {
+    resetNote.value = 'If an account uses this email, a link to reset the password has been sent.'
+  }
 }
 </script>
 
 <template>
-  <div class="container-xxl ag-section">
+  <div class="container-xxl py-5">
     <div class="row justify-content-center">
       <div class="col-12 col-md-8 col-lg-6 col-xxl-5">
-        <h1 class="ag-h1 mb-4">Log in</h1>
+        <h1 class="mb-4">Log in</h1>
 
-        <form class="ag-card" novalidate @submit.prevent="handleSubmit">
-          <div v-if="loginError" class="ag-alert mb-3" role="alert">
-            <p class="ag-strong mb-0">{{ loginError }}</p>
+        <form class="card p-3" novalidate @submit.prevent="handleSubmit">
+          <div v-if="loginError" class="alert alert-danger mb-3" role="alert">
+            <p class="fw-semibold mb-0">{{ loginError }}</p>
           </div>
+          <p v-if="resetNote" class="text-muted small mb-3" role="status">{{ resetNote }}</p>
 
-          <div class="ag-formgrid">
-            <div class="ag-field ag-formgrid-full">
-              <label for="login-email">Email address <span class="ag-req" aria-hidden="true">*</span></label>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="login-email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
               <input
                 id="login-email"
                 v-model="form.email"
                 type="email"
-                class="ag-control"
+                class="form-control"
                 :class="{ 'is-invalid': errors.email }"
+                :aria-invalid="errors.email !== ''"
+                :aria-describedby="errors.email ? 'login-email-error' : null"
                 autocomplete="email"
                 @blur="validateEmail"
               />
-              <p v-if="errors.email" class="ag-error mb-0">
+              <p v-if="errors.email" id="login-email-error" class="text-danger small mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
               </p>
             </div>
 
-            <div class="ag-field ag-formgrid-full">
-              <label for="login-password">Password <span class="ag-req" aria-hidden="true">*</span></label>
+            <div class="col-12">
+              <label class="form-label" for="login-password">Password <span class="text-danger" aria-hidden="true">*</span></label>
               <input
                 id="login-password"
                 v-model="form.password"
                 type="password"
-                class="ag-control"
+                class="form-control"
                 :class="{ 'is-invalid': errors.password }"
+                :aria-invalid="errors.password !== ''"
+                :aria-describedby="errors.password ? 'login-password-error' : null"
                 autocomplete="current-password"
                 @blur="validatePassword"
               />
-              <p v-if="errors.password" class="ag-error mb-0">
+              <p v-if="errors.password" id="login-password-error" class="text-danger small mb-0">
                 <span aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>
               </p>
+              <button type="button" class="btn btn-outline-success btn-sm mt-2" @click="forgotPassword">
+                Forgot password?
+              </button>
             </div>
           </div>
 
-          <div class="ag-stack-sm d-flex flex-column flex-sm-row gap-2 mt-4">
-            <button type="submit" class="ag-btn">Log in</button>
-            <RouterLink class="ag-btn ag-btn--ghost" :to="{ name: 'register' }">
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <button type="submit" class="btn btn-success">Log in</button>
+            <RouterLink class="btn btn-outline-success" :to="{ name: 'register' }">
               Create an account
             </RouterLink>
           </div>

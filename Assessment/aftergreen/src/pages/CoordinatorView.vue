@@ -1,10 +1,13 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { collection, onSnapshot } from 'firebase/firestore'
+import { db } from '../firebase'
 import DataTable from '../components/DataTable.vue'
 import RegistrationChart from '../components/RegistrationChart.vue'
 import { allBookings, bookingsError, removeBooking } from '../storage/bookings'
-import { addEvent } from '../storage/events'
+import { addEvent, events } from '../storage/events'
 import { findPlace } from '../geocode'
+import { sendEventEmail } from '../email'
 
 const columns = [
   { key: 'eventTitle', label: 'Event' },
@@ -24,6 +27,29 @@ onMounted(async () => {
   } catch {
     statsError.value = 'Could not load site totals from the Cloud Function.'
   }
+})
+
+// Bookings only hold uids, so names and emails come from the user profiles
+const profiles = ref({})
+const profilesError = ref('')
+const stopProfiles = onSnapshot(
+  collection(db, 'users'),
+  (snapshot) => {
+    const list = {}
+    for (const d of snapshot.docs) list[d.id] = d.data()
+    profiles.value = list
+  },
+  () => {
+    profilesError.value = 'Could not load volunteer names from the database.'
+  },
+)
+onUnmounted(stopProfiles)
+
+const rows = computed(() => {
+  return allBookings().map((b) => {
+    const profile = profiles.value[b.uid] || { fullName: '', email: '' }
+    return { ...b, fullName: profile.fullName, email: profile.email }
+  })
 })
 
 const emptyEvent = { title: '', location: '', date: '', startTime: '', endTime: '', capacity: 20 }
@@ -63,6 +89,25 @@ function onDateInput(e) {
 async function createEvent() {
   createdNote.value = ''
   createError.value = ''
+
+  // A date like 31/02 rolls over into March, so its day no longer matches
+  const [day, month, year] = newEvent.value.date.split('/')
+  const date = new Date(`${year}-${month}-${day}T00:00:00`)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  if (date.getDate() !== Number(day)) {
+    createError.value = 'Enter a real date, for example 25/12/2026.'
+    return
+  }
+  if (date < today) {
+    createError.value = 'The date cannot be in the past.'
+    return
+  }
+  if (newEvent.value.endTime <= newEvent.value.startTime) {
+    createError.value = 'The end time must be after the start time.'
+    return
+  }
+
   try {
     const place = await findPlace(newEvent.value.location)
     if (place === null) {
@@ -70,7 +115,6 @@ async function createEvent() {
       return
     }
     // Save the date as YYYY-MM-DD so events sort in date order
-    const [day, month, year] = newEvent.value.date.split('/')
     await addEvent({ ...newEvent.value, date: `${year}-${month}-${day}`, lng: place[0], lat: place[1] })
     createdNote.value = 'Event created: ' + newEvent.value.title
     newEvent.value = { ...emptyEvent }
@@ -88,6 +132,33 @@ function clearForm() {
   createError.value = ''
 }
 
+const mail = ref({ eventId: '', subject: '', message: '' })
+const sending = ref(false)
+const mailNote = ref('')
+const mailError = ref('')
+
+// Send one email to every volunteer registered for the chosen event
+async function sendEmail() {
+  mailNote.value = ''
+  mailError.value = ''
+  const event = events.value.find((e) => e.id === mail.value.eventId)
+  const emails = rows.value.filter((r) => r.eventId === event.id).map((r) => r.email)
+  if (emails.length === 0) {
+    mailError.value = 'No volunteers have registered for this event yet.'
+    return
+  }
+
+  sending.value = true
+  try {
+    await sendEventEmail(event, emails, mail.value.subject, mail.value.message)
+    mailNote.value = 'Email sent to ' + emails.length + ' volunteers.'
+    mail.value = { eventId: '', subject: '', message: '' }
+  } catch {
+    mailError.value = 'Could not send the email. Please try again.'
+  }
+  sending.value = false
+}
+
 function remove(row) {
   if (!confirm('Remove ' + row.fullName + ' from ' + row.eventTitle + '?')) return
   removeBooking(row.eventId, row.uid)
@@ -96,59 +167,59 @@ function remove(row) {
 
 <template>
   <div class="container-xxl pb-5">
-    <h1 class="ag-h1 mb-4">Coordinator dashboard</h1>
-    <div v-if="statsError" class="ag-alert mb-3" role="alert">{{ statsError }}</div>
+    <h1 class="mb-4">Coordinator dashboard</h1>
+    <div v-if="statsError" class="alert alert-danger mb-3" role="alert">{{ statsError }}</div>
 
     <div class="row g-3 mb-4">
       <div class="col-lg-4 d-flex flex-column gap-3">
-        <section class="ag-card">
-          <h2 class="ag-label mb-2">Users</h2>
+        <section class="card p-3">
+          <h2 class="fs-6 text-muted text-uppercase mb-2">Users</h2>
           <template v-if="stats">
-            <p class="ag-stat ag-mono mb-1">{{ stats.users }}</p>
-            <p class="ag-hint mb-0">
+            <p class="display-6 mb-1">{{ stats.users }}</p>
+            <p class="text-muted small mb-0">
               {{ stats.volunteers }} volunteers &middot; {{ stats.coordinators }} coordinators
             </p>
           </template>
         </section>
-        <section class="ag-card">
-          <h2 class="ag-label mb-2">Registrations</h2>
-          <p class="ag-stat ag-mono mb-0">{{ allBookings().length }}</p>
+        <section class="card p-3">
+          <h2 class="fs-6 text-muted text-uppercase mb-2">Registrations</h2>
+          <p class="display-6 mb-0">{{ allBookings().length }}</p>
         </section>
       </div>
       <section class="col-lg-8">
-        <div class="ag-card h-100">
-          <h2 class="ag-h3 mb-3">Registrations per event</h2>
+        <div class="card p-3 h-100">
+          <h2 class="h4 mb-3">Registrations per event</h2>
           <RegistrationChart />
         </div>
       </section>
     </div>
 
-    <section class="ag-card mb-4">
-      <h2 class="ag-h3 mb-3">Create a planting event</h2>
+    <section class="card p-3 mb-4">
+      <h2 class="h4 mb-3">Create a planting event</h2>
       <form class="row g-3" @submit.prevent="createEvent" @input="saveDraft">
-        <div class="col-md-6 ag-field">
-          <label for="new-title">Title</label>
-          <input id="new-title" v-model="newEvent.title" type="text" class="ag-control" required />
+        <div class="col-md-6">
+          <label class="form-label" for="new-title">Title</label>
+          <input id="new-title" v-model="newEvent.title" type="text" class="form-control" required />
         </div>
-        <div class="col-md-6 ag-field">
-          <label for="new-location">Location</label>
+        <div class="col-md-6">
+          <label class="form-label" for="new-location">Location</label>
           <input
             id="new-location"
             v-model="newEvent.location"
             type="text"
-            class="ag-control"
+            class="form-control"
             placeholder="Carlton Gardens, Carlton"
             required
           />
         </div>
-        <div class="col-6 col-md-3 ag-field">
-          <label for="new-date">Date (day/month/year)</label>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="new-date">Date (day/month/year)</label>
           <input
             id="new-date"
             :value="newEvent.date"
             type="text"
             inputmode="numeric"
-            class="ag-control"
+            class="form-control"
             placeholder="00/00/0000"
             pattern="\d{2}/\d{2}/\d{4}"
             title="Use the format DD/MM/YYYY"
@@ -156,34 +227,65 @@ function remove(row) {
             @input="onDateInput"
           />
         </div>
-        <div class="col-6 col-md-3 ag-field">
-          <label for="new-start">Start time</label>
-          <input id="new-start" v-model="newEvent.startTime" type="time" class="ag-control" required />
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="new-start">Start time</label>
+          <input id="new-start" v-model="newEvent.startTime" type="time" class="form-control" required />
         </div>
-        <div class="col-6 col-md-3 ag-field">
-          <label for="new-end">End time</label>
-          <input id="new-end" v-model="newEvent.endTime" type="time" class="ag-control" required />
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="new-end">End time</label>
+          <input id="new-end" v-model="newEvent.endTime" type="time" class="form-control" required />
         </div>
-        <div class="col-6 col-md-3 ag-field">
-          <label for="new-capacity">Places</label>
-          <input id="new-capacity" v-model.number="newEvent.capacity" type="number" min="1" class="ag-control" required />
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="new-capacity">Places</label>
+          <input id="new-capacity" v-model.number="newEvent.capacity" type="number" min="1" class="form-control" required />
         </div>
         <div class="col-12 d-flex justify-content-between">
-          <button type="submit" class="ag-btn">Create event</button>
-          <button type="button" class="ag-btn ag-btn--ghost" @click="clearForm">Clear form</button>
+          <button type="submit" class="btn btn-success">Create event</button>
+          <button type="button" class="btn btn-outline-success" @click="clearForm">Clear form</button>
         </div>
       </form>
-      <p v-if="createdNote" class="ag-hint mt-3 mb-0" role="status">{{ createdNote }}</p>
-      <div v-if="createError" class="ag-alert mt-3" role="alert">{{ createError }}</div>
+      <p v-if="createdNote" class="text-muted small mt-3 mb-0" role="status">{{ createdNote }}</p>
+      <div v-if="createError" class="alert alert-danger mt-3" role="alert">{{ createError }}</div>
     </section>
 
-    <h2 class="ag-h3 mb-3">Registrations</h2>
-    <div v-if="bookingsError" class="ag-alert mb-3" role="alert">{{ bookingsError }}</div>
-    <DataTable :columns="columns" :rows="allBookings()" caption="Volunteer registrations">
+    <section class="card p-3 mb-4">
+      <h2 class="h4 mb-3">Email volunteers</h2>
+      <form class="row g-3" @submit.prevent="sendEmail">
+        <div class="col-md-6">
+          <label class="form-label" for="mail-event">Planting event</label>
+          <select id="mail-event" v-model="mail.eventId" class="form-select" required>
+            <option value="" disabled>Choose an event</option>
+            <option v-for="event in events" :key="event.id" :value="event.id">{{ event.title }}</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="mail-subject">Subject</label>
+          <input id="mail-subject" v-model="mail.subject" type="text" class="form-control" required />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="mail-message">Message</label>
+          <textarea id="mail-message" v-model="mail.message" rows="4" class="form-control" required></textarea>
+          <span class="text-muted small">The event is attached as a calendar file.</span>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-success" :disabled="sending">
+            {{ sending ? 'Sending...' : 'Send email' }}
+          </button>
+        </div>
+      </form>
+      <p v-if="mailNote" class="text-muted small mt-3 mb-0" role="status">{{ mailNote }}</p>
+      <div v-if="mailError" class="alert alert-danger mt-3" role="alert">{{ mailError }}</div>
+    </section>
+
+    <h2 class="h4 mb-3">Registrations</h2>
+    <div v-if="bookingsError || profilesError" class="alert alert-danger mb-3" role="alert">
+      {{ bookingsError || profilesError }}
+    </div>
+    <DataTable :columns="columns" :rows="rows" caption="Volunteer registrations">
       <template #actions="{ row }">
         <button
           type="button"
-          class="ag-btn ag-btn--ghost ag-btn--danger ag-btn--sm"
+          class="btn btn-outline-danger btn-sm"
           :aria-label="'Remove ' + row.fullName + ' from ' + row.eventTitle"
           @click="remove(row)"
         >

@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth'
@@ -52,6 +53,16 @@ export async function login(email, password) {
   } catch (error) {
     if (error.code === 'auth/invalid-credential') return 'Email or password is incorrect.'
     return 'Could not log in. Please try again.'
+  }
+}
+
+// Firebase emails a link for choosing a new password
+export async function resetPassword(email) {
+  try {
+    await sendPasswordResetEmail(auth, email.trim())
+    return ''
+  } catch {
+    return 'Could not send the reset email. Please try again.'
   }
 }
 

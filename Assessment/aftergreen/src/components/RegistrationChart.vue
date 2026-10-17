@@ -30,7 +30,7 @@ const chartOptions = {
 </script>
 
 <template>
-  <div class="ag-chartbox">
+  <div class="position-relative" style="height: 240px">
     <Bar :data="chartData" :options="chartOptions" aria-label="Registrations per planting event" />
   </div>
 </template>

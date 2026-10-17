@@ -16,7 +16,7 @@ onSnapshot(
   },
 )
 
-// One rating per user per event; rating again replaces the old score
+// One rating per user per event, rating again replaces the old score
 export function rateEvent(eventId, uid, score) {
   return setDoc(doc(db, 'ratings', eventId + '_' + uid), {
     eventId: eventId,

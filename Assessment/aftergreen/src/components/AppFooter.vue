@@ -3,17 +3,17 @@ const year = new Date().getFullYear()
 </script>
 
 <template>
-  <footer class="ag-footer">
+  <footer class="border-top py-4 mt-5 small text-muted">
     <div class="container-xxl">
       <div class="row g-3">
         <div class="col-12 col-md-6">
-          <p class="ag-strong mb-1">AfterGreen</p>
-          <p class="mb-0 ag-prose">
+          <p class="fw-semibold mb-1">AfterGreen</p>
+          <p class="mb-0">
             Planting trees that will thrive after most of the planters have passed away.
           </p>
         </div>
         <div class="col-12 col-md-6">
-          <p class="mb-0 ag-prose">
+          <p class="mb-0">
             Tree data comes from the City of Melbourne open dataset
             <em>Trees, with species and dimensions (Urban Forest)</em>, licensed CC BY 4.0.
             Precinct figures are calculated from all 82,064 records; the explorer browses a
@@ -25,4 +25,3 @@ const year = new Date().getFullYear()
     </div>
   </footer>
 </template>
-

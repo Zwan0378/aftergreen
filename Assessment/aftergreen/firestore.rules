@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // True when the signed-in user has the coordinator role
+    function isCoordinator() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coordinator';
+    }
+
+    // Users can read their own profile and new accounts are always volunteers
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isCoordinator());
+      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.role == 'volunteer';
+    }
+
+    // Anyone can see events, only coordinators can add them
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if isCoordinator();
+    }
+
+    // Bookings hold no personal details, so anyone can count places
+    match /bookings/{bookingId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isCoordinator());
+    }
+
+    // Anyone can see ratings, users can only write their own
+    match /ratings/{ratingId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

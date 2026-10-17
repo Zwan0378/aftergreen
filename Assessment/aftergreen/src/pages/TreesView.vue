@@ -4,10 +4,15 @@ import DataTable from '../components/DataTable.vue'
 
 const trees = ref([])
 const isLoading = ref(true)
+const loadError = ref('')
 
 onMounted(async () => {
-  const response = await fetch('/data/trees.json')
-  trees.value = await response.json()
+  try {
+    const response = await fetch('/data/trees.json')
+    trees.value = await response.json()
+  } catch {
+    loadError.value = 'Could not load the tree records.'
+  }
   isLoading.value = false
 })
 
@@ -23,9 +28,10 @@ const columns = [
 
 <template>
   <div class="container-xxl pb-5">
-    <h1 class="ag-h1 mb-4">Tree Explorer</h1>
+    <h1 class="mb-4">Tree Explorer</h1>
 
-    <p v-if="isLoading" class="ag-hint" role="status">Loading tree records...</p>
+    <p v-if="isLoading" class="text-muted small" role="status">Loading tree records...</p>
+    <div v-else-if="loadError" class="alert alert-danger" role="alert">{{ loadError }}</div>
     <DataTable v-else :columns="columns" :rows="trees" caption="Tree records" />
   </div>
 </template>

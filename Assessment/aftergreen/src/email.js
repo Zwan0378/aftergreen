@@ -21,16 +21,16 @@ function calendarFile(event) {
   return 'data:text/calendar;base64,' + btoa(lines.join('\r\n'))
 }
 
-export function sendBookingEmail(event, user, when) {
+// One email to every volunteer of an event, sent as Bcc so they cannot see each other
+export function sendEventEmail(event, emails, subject, message) {
   return emailjs.send(
     import.meta.env.VITE_EMAILJS_SERVICE_ID,
     import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
     {
-      to_email: user.email,
-      to_name: user.fullName,
+      bcc: emails.join(','),
+      subject: subject,
+      message: message,
       event_title: event.title,
-      event_when: when,
-      event_place: event.location,
       calendar: calendarFile(event),
     },
     { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY },

@@ -4,14 +4,20 @@ import AppFooter from './components/AppFooter.vue'
 </script>
 
 <template>
-  <a class="ag-skip" href="#main">Skip to main content</a>
+  <a class="visually-hidden-focusable" href="#main">Skip to main content</a>
 
   <AppNav />
 
-  <main id="main" class="ag-main" tabindex="-1">
+  <main id="main" tabindex="-1">
     <RouterView />
   </main>
 
   <AppFooter />
 </template>
 
+<style>
+/* Warm paper colour for the page background */
+body {
+  background-color: #f1ede9;
+}
+</style>
