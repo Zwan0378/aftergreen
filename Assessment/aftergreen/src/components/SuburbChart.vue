@@ -1,10 +1,16 @@
 <script setup>
 import { computed } from 'vue'
-import { gradeColour } from '../helpers/canopy'
 
 const props = defineProps({
   suburbs: { type: Array, required: true },
 })
+
+// Bar colour for the share of trees with 30+ years left
+function gradeColour(percent) {
+  if (percent >= 80) return 'bg-success'
+  if (percent >= 60) return 'bg-warning'
+  return 'bg-danger'
+}
 
 // Suburbs sorted from safest to most at risk
 const rows = computed(() => {
