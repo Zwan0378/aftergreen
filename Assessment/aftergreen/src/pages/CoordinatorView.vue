@@ -128,7 +128,14 @@ async function createEvent() {
       return
     }
     // Save the date as YYYY-MM-DD so events sort in date order
-    await addEvent({ ...newEvent.value, date: `${year}-${month}-${day}`, lng: place[0], lat: place[1] })
+    await addEvent({
+      ...newEvent.value,
+      title: newEvent.value.title.trim(),
+      location: newEvent.value.location.trim(),
+      date: `${year}-${month}-${day}`,
+      lng: place[0],
+      lat: place[1],
+    })
     createdNote.value = 'Event created: ' + newEvent.value.title
     newEvent.value = { ...emptyEvent }
     localStorage.removeItem('aftergreen.draft')

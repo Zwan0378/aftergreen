@@ -79,7 +79,7 @@ async function forgotPassword() {
                 @blur="validateEmail"
               />
               <p v-if="errors.email" id="login-email-error" class="text-danger small mb-0">
-                <span aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
+                <span class="me-1" aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
               </p>
             </div>
 
@@ -97,7 +97,7 @@ async function forgotPassword() {
                 @blur="validatePassword"
               />
               <p v-if="errors.password" id="login-password-error" class="text-danger small mb-0">
-                <span aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>
+                <span class="me-1" aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>
               </p>
               <button type="button" class="btn btn-outline-success btn-sm mt-2" @click="forgotPassword">
                 Forgot password?

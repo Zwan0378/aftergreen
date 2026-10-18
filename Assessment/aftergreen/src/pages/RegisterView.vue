@@ -75,7 +75,7 @@ async function handleSubmit() {
                 @blur="validateFullName"
               />
               <p v-if="errors.fullName" id="reg-fullName-error" class="text-danger small mb-0">
-                <span aria-hidden="true">&#9888;</span><span>{{ errors.fullName }}</span>
+                <span class="me-1" aria-hidden="true">&#9888;</span><span>{{ errors.fullName }}</span>
               </p>
             </div>
 
@@ -94,7 +94,7 @@ async function handleSubmit() {
               />
               <span class="text-muted small">You log in with this address.</span>
               <p v-if="errors.email" id="reg-email-error" class="text-danger small mb-0">
-                <span aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
+                <span class="me-1" aria-hidden="true">&#9888;</span><span>{{ errors.email }}</span>
               </p>
             </div>
 
@@ -113,7 +113,7 @@ async function handleSubmit() {
               />
               <span class="text-muted small">At least 8 characters with a letter and a number.</span>
               <p v-if="errors.password" id="reg-password-error" class="text-danger small mb-0">
-                <span aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>
+                <span class="me-1" aria-hidden="true">&#9888;</span><span>{{ errors.password }}</span>
               </p>
             </div>
 
@@ -131,7 +131,7 @@ async function handleSubmit() {
                 @blur="validateConfirm"
               />
               <p v-if="errors.confirm" id="reg-confirm-error" class="text-danger small mb-0">
-                <span aria-hidden="true">&#9888;</span><span>{{ errors.confirm }}</span>
+                <span class="me-1" aria-hidden="true">&#9888;</span><span>{{ errors.confirm }}</span>
               </p>
             </div>
           </div>

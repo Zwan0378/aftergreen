@@ -57,6 +57,13 @@ function drawMarkers() {
     const popup = new Popup().setDOMContent(box)
     return new Marker({ color: '#2f6b3f' }).setLngLat([event.lng, event.lat]).setPopup(popup).addTo(map)
   })
+
+  // Zoom the map so every event is in view
+  if (props.events.length > 0) {
+    const bounds = new LngLatBounds()
+    for (const event of props.events) bounds.extend([event.lng, event.lat])
+    map.fitBounds(bounds, { padding: 60, maxZoom: 13 })
+  }
 }
 
 async function getDirections() {
