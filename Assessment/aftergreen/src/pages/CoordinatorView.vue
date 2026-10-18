@@ -5,7 +5,7 @@ import { db } from '../firebase'
 import DataTable from '../components/DataTable.vue'
 import RegistrationChart from '../components/RegistrationChart.vue'
 import { allBookings, bookingsError, removeBooking } from '../storage/bookings'
-import { addEvent, events } from '../storage/events'
+import { addEvent, events, removeEvent } from '../storage/events'
 import { findPlace } from '../geocode'
 import { sendEventEmail } from '../email'
 
@@ -13,6 +13,13 @@ const columns = [
   { key: 'eventTitle', label: 'Event' },
   { key: 'fullName', label: 'Name' },
   { key: 'email', label: 'Email' },
+]
+
+const eventColumns = [
+  { key: 'title', label: 'Event' },
+  { key: 'date', label: 'Date' },
+  { key: 'location', label: 'Location' },
+  { key: 'capacity', label: 'Places' },
 ]
 
 const stats = ref(null)
@@ -90,6 +97,12 @@ async function createEvent() {
   createdNote.value = ''
   createError.value = ''
 
+  // Keep the chart readable with at most 10 events
+  if (events.value.length >= 10) {
+    createError.value = 'There are already 10 events. Delete one before creating another.'
+    return
+  }
+
   // A date like 31/02 rolls over into March, so its day no longer matches
   const [day, month, year] = newEvent.value.date.split('/')
   const date = new Date(`${year}-${month}-${day}T00:00:00`)
@@ -130,6 +143,18 @@ function clearForm() {
   localStorage.removeItem('aftergreen.draft')
   createdNote.value = ''
   createError.value = ''
+}
+
+const deleteError = ref('')
+
+async function deleteEvent(row) {
+  if (!confirm('Delete ' + row.title + '? Its registrations and ratings will be deleted too.')) return
+  deleteError.value = ''
+  try {
+    await removeEvent(row.id)
+  } catch {
+    deleteError.value = 'Could not delete the event. Please try again.'
+  }
 }
 
 const mail = ref({ eventId: '', subject: '', message: '' })
@@ -195,7 +220,7 @@ function remove(row) {
     </div>
 
     <section class="card p-3 mb-4">
-      <h2 class="h4 mb-3">Create a planting event</h2>
+      <h2 class="h4 mb-3">Create a planting event <span class="text-muted fs-6">(MAX 10 events)</span></h2>
       <form class="row g-3" @submit.prevent="createEvent" @input="saveDraft">
         <div class="col-md-6">
           <label class="form-label" for="new-title">Title</label>
@@ -246,6 +271,23 @@ function remove(row) {
       </form>
       <p v-if="createdNote" class="text-muted small mt-3 mb-0" role="status">{{ createdNote }}</p>
       <div v-if="createError" class="alert alert-danger mt-3" role="alert">{{ createError }}</div>
+    </section>
+
+    <section class="mb-5">
+      <h2 class="h4 mb-3">Planting events</h2>
+      <div v-if="deleteError" class="alert alert-danger mb-3" role="alert">{{ deleteError }}</div>
+      <DataTable :columns="eventColumns" :rows="events" caption="Planting events">
+        <template #actions="{ row }">
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm"
+            :aria-label="'Delete ' + row.title"
+            @click="deleteEvent(row)"
+          >
+            Delete
+          </button>
+        </template>
+      </DataTable>
     </section>
 
     <section class="card p-3 mb-4">

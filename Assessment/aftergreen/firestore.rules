@@ -14,10 +14,10 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.role == 'volunteer';
     }
 
-    // Anyone can see events, only coordinators can add them
+    // Anyone can see events, only coordinators can add or delete them
     match /events/{eventId} {
       allow read: if true;
-      allow create: if isCoordinator();
+      allow create, delete: if isCoordinator();
     }
 
     // Bookings hold no personal details, so anyone can count places
@@ -31,6 +31,7 @@ service cloud.firestore {
     match /ratings/{ratingId} {
       allow read: if true;
       allow write: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if isCoordinator();
     }
   }
 }
